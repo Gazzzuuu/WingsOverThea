@@ -14,7 +14,11 @@ const SKIP = {
   on: 0, t: 0, IN: .4, RUN: 2.1, HOLD: .55, OUT: .35,
   // from what, to what, how many minutes, and what has to happen while nobody is looking
   go(from, to, n, f, wait = .6) {
-    if (NET.on) return PL.go(f, wait); if (this.on) { f(); return; } const e = $('#skip'), up = s => s ? s[0].toUpperCase() + s.slice(1) : ''; this.RUN = 1.1 + .6 * Math.sqrt(Math.max(1, n) / 10); Object.assign(this, { on: 1, t: 0, n, m0: CLOCK.m, f, st: GAME.fl, d: 0 }); GAME.tc = 1; for (const k in KEY) KEY[k] = 0; MOU.l = MOU.r = 0; HUD.nl = 0; if (CHART.on) CHART.toggle(0);
+    if (this.on) { f(); return; } NET.tap('sk+', from, to, n, Math.round(CLOCK.m)); this.show_(from, to, n, f);
+  },
+  // a guest sees the same clock, but it is the host who does the travelling
+  show_(from, to, n, f) {
+     const e = $('#skip'), up = s => s ? s[0].toUpperCase() + s.slice(1) : ''; this.RUN = 1.1 + .6 * Math.sqrt(Math.max(1, n) / 10); Object.assign(this, { on: 1, t: 0, n, m0: CLOCK.m, f, st: GAME.fl, d: 0 }); GAME.tc = 1; for (const k in KEY) KEY[k] = 0; MOU.l = MOU.r = 0; HUD.nl = 0; if (CHART.on) CHART.toggle(0);
     e.innerHTML = `<p class="sk0">Skipping ahead in time</p><div class="skr">${CLOCK.face()}<div><b id="skd">${CLOCK.hm()}</b><p id="skn"></p></div></div><p class="skw"><span>${esc(up(from))}</span><i></i><span class="to">${esc(up(to))}</span></p>`; e.hidden = false; e.style.opacity = 0; this.c = e.querySelector('.clk'); this.show(0);
   },
   show(u) { const e = u * u * (3 - 2 * u), m = this.m0 + this.n * e; CLOCK.set(this.c, m, this.m0); $('#skd').textContent = CLOCK.hm(m); $('#skn').textContent = u >= 1 ? `${CLOCK.words(this.n)} later` : `${CLOCK.words(Math.max(1, this.n * e))} gone by`; $('#skip .skw i').style.setProperty('--u', e); },
@@ -23,7 +27,7 @@ const SKIP = {
   light(a, b) { const n = SKY.name, p = this.sky(n, a), q = this.sky(n, b); if (p !== q && q !== n) { SKY.set(q); if (GAME.sky_) GAME.sky_(); } else { const d = (b - a) * .25 * DEG, s = ENV.uSun.value, x = s.x, z = s.z; s.x = x * Math.cos(d) - z * Math.sin(d); s.z = x * Math.sin(d) + z * Math.cos(d); } },
   hurry() { if (this.d) this.t = Math.max(this.t, this.IN + this.RUN + this.HOLD); },
   tick(dt) {
-    const e = $('#skip'); this.t += dt; const t = this.t, a = this.IN, b = a + this.RUN, c = b + this.HOLD, d = c + this.OUT; e.style.opacity = t < a ? t / a : t < c ? 1 : clamp(1 - (t - c) / this.OUT); if (t >= a && !this.d) { this.d = 1; CLOCK.m = this.m0 + this.n; CLOCK.keep = 1; const f = this.f; this.f = null; if (GAME.state === 'play' && GAME.fl === this.st) f(); CLOCK.keep = 0; if (GAME.state === 'play' && GAME.fl === this.st && GAME.S && !GAME.S.cus) this.light(this.m0, this.m0 + this.n); } this.show(clamp((t - a) / this.RUN)); if (t >= d) this.end(); return t < c;
+    const e = $('#skip'); this.t += dt; const t = this.t, a = this.IN, b = a + this.RUN, c = b + this.HOLD, d = c + this.OUT; e.style.opacity = t < a ? t / a : t < c ? 1 : clamp(1 - (t - c) / this.OUT); if (t >= a && !this.d) { this.d = 1; CLOCK.m = this.m0 + this.n; CLOCK.keep = 1; const f = this.f; this.f = null; if (f && GAME.state === 'play' && GAME.fl === this.st) f(); CLOCK.keep = 0; if (GAME.state === 'play' && GAME.fl === this.st && GAME.S && !GAME.S.cus) this.light(this.m0, this.m0 + this.n); } this.show(clamp((t - a) / this.RUN)); if (t >= d) this.end(); return t < c;
   },
   end() { this.on = 0; $('#skip').hidden = true; }
 };
