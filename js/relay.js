@@ -1,7 +1,7 @@
 // Wings Over Thea - the long way round: when two networks refuse to talk directly, everything goes through a public message relay.
 'use strict';
 const MQ = {
-  URLS: () => window.__mq || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'],
+  URLS: () => window.__mq || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'],
   // one line to one relay server: MQTT 3.1.1, only the few messages we need, nothing stored on the server
   line(url, sub, got, state) {
     const te = new TextEncoder(), td = new TextDecoder(), L = { url, up: 0, shut: 0, ws: null }; let buf = new Uint8Array(0), ping = 0, tries = 0;
