@@ -218,7 +218,7 @@ body.peek .screen{background:none!important}body.peek .screen .in>*,body.peek #m
 kbd,#prompt kbd,#bpr kbd,#bhint kbd,#hint kbd{background:rgba(9,12,15,.55)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.75)!important;border-radius:5px!important;padding:.02em .42em .06em!important;font:600 .84em/1.25 var(--ui)!important;box-shadow:none!important;text-shadow:none!important}
 #goals{gap:2px}#goals li,#goals li.new{font:600 18px/1.3 var(--ui);padding:1px 0;color:#fff}#goals li::before,#goals li.new::before{display:none!important}#goals li.ok{opacity:.5;text-decoration:line-through}#goals li.opt{color:var(--mut)}#goals b{color:inherit;opacity:.7;font-weight:600;margin-left:.45em}
 #lull{border:0;padding:0;top:auto;bottom:20px;gap:3px;text-shadow:0 1px 4px #000}#lull b{color:var(--mut);font:600 15px var(--ui)}#lull p{font:600 17px/1.25 var(--ui)}#lull i{display:inline;margin-left:.5em}
-#hud:has(#strip:is(.fly,.bad)) #lull{display:none}#strip:not(.fly) :is(.d,.c){display:none}#strip:not(.fly):not(.bad) #dmg{display:none}#strip .d{font-size:38px;font-weight:600}#strip .c{color:var(--mut);font-weight:500}#dmg{width:128px}.bars{font:500 15px/1 var(--ui)}.bars s,.bars i,#csys s,#csys s i{background-image:none!important}.bars s{height:4px;background:rgba(255,255,255,.22)!important;border-radius:2px;overflow:hidden}.bars i{background:#fff!important}.bars i.y{background:#ffb43a!important}.bars i.r{background:var(--rd)!important}#note{color:var(--mut);font-weight:500}
+#hud:has(#strip:is(.fly,.bad)) #lull{display:none}#strip:not(.fly) :is(.d,.c,#note){display:none}#strip:not(.fly):not(.bad) #dmg{display:none}#strip .d{font-size:38px;font-weight:600}#strip .c{color:var(--mut);font-weight:500}#dmg{width:128px}.bars{font:500 15px/1 var(--ui)}.bars s,.bars i,#csys s,#csys s i{background-image:none!important}.bars s{height:4px;background:rgba(255,255,255,.22)!important;border-radius:2px;overflow:hidden}.bars i{background:#fff!important}.bars i.y{background:#ffb43a!important}.bars i.r{background:var(--rd)!important}#note{color:var(--mut);font-weight:500}
 #hint{font:500 16px/1.25 var(--ui);gap:6px;animation:in .3s}
 #prompt,#bpr{background:none!important;padding:0!important;top:56%;font:600 20px/1.3 var(--ui);text-shadow:0 0 3px rgba(0,0,0,.95),0 1px 8px rgba(0,0,0,.8)!important}#prompt kbd{margin-right:.5em!important}#prompt em{margin-left:22px;opacity:.85}
 #say p,#bsay p,#say .r,#say .u,#csay p{background:none!important;padding:0!important;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 14px rgba(0,0,0,.75)}#say b,#bsay b,#say .u b,#csay b{font:600 1em var(--ui);color:#9fc3da!important;margin-right:.5em}#say .u b{color:#ff8063!important}#say .u{font-weight:600}
@@ -238,30 +238,30 @@ kbd,#prompt kbd,#bpr kbd,#bhint kbd,#hint kbd{background:rgba(9,12,15,.55)!impor
 #skip .sk0,.skr p{color:var(--mut)!important}
 @media(max-height:620px){#strip .d{font-size:30px}#ammo{font-size:38px}#dmg{width:104px}}
 </style>
-<script>window.BUILD='2026-12-29-2335'</script><script>window.STAMP='29 December 2026, 23:35'</script><script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/util.js?v=2026-12-29-2335"></script>
-<script src="js/gfx.js?v=2026-12-29-2335"></script>
-<script src="js/models.js?v=2026-12-29-2335"></script>
-<script src="js/hull.js?v=2026-12-29-2335"></script>
-<script src="js/models2.js?v=2026-12-29-2335"></script><script src="js/fightdata.js?v=2026-12-29-2335"></script>
-<script src="js/audio.js?v=2026-12-29-2335"></script>
-<script src="js/mendata.js?v=2026-12-29-2335"></script>
-<script src="js/men.js?v=2026-12-29-2335"></script>
-<script src="js/crew.js?v=2026-12-29-2335"></script>
-<script src="js/gadgets.js?v=2026-12-29-2335"></script>
-<script src="js/cabin.js?v=2026-12-29-2335"></script>
-<script src="js/nav.js?v=2026-12-29-2335"></script><script src="js/clock.js?v=2026-12-29-2335"></script><script src="js/calm.js?v=2026-12-29-2335"></script><script src="js/duel.js?v=2026-12-29-2335"></script><script src="js/phase.js?v=2026-12-29-2335"></script><script src="js/plane.js?v=2026-12-29-2335"></script>
-<script src="js/air.js?v=2026-12-29-2335"></script><script src="js/down.js?v=2026-12-29-2335"></script><script src="js/dir.js?v=2026-12-29-2335"></script>
-<script src="js/b17data.js?v=2026-12-29-2335"></script>
-<script src="js/real.js?v=2026-12-29-2335"></script>
-<script src="js/fighters.js?v=2026-12-29-2335"></script><script src="js/wing.js?v=2026-12-29-2335"></script>
-<script src="js/fly.js?v=2026-12-29-2335"></script>
-<script src="js/field.js?v=2026-12-29-2335"></script>
-<script src="js/spot.js?v=2026-12-29-2335"></script>
-<script src="js/tour.js?v=2026-12-29-2335"></script>
-<script src="js/hud.js?v=2026-12-29-2335"></script>
-<script src="js/hands.js?v=2026-12-29-2335"></script><script src="js/deck.js?v=2026-12-29-2335"></script><script src="js/brass.js?v=2026-12-29-2335"></script><script src="js/smoke.js?v=2026-12-29-2335"></script><script src="js/skin.js?v=2026-12-29-2335"></script><script src="js/blood.js?v=2026-12-29-2335"></script><script src="js/rip.js?v=2026-12-29-2335"></script><script src="js/blaze.js?v=2026-12-29-2335"></script><script src="js/sounds.js?v=2026-12-29-2335"></script><script src="js/recorded.js?v=2026-12-29-2335"></script><script src="js/lull.js?v=2026-12-29-2335"></script><script src="js/events.js?v=2026-12-29-2335"></script><script src="js/life.js?v=2026-12-29-2335"></script><script src="js/panel.js?v=2026-12-29-2335"></script><script src="js/radio.js?v=2026-12-29-2335"></script>
-<script src="js/ships.js?v=2026-12-29-2335"></script><script src="js/roles.js?v=2026-12-29-2335"></script><script src="js/relay.js?v=2026-12-29-2335"></script><script src="js/net.js?v=2026-12-29-2335"></script><script src="js/dogdata.js?v=2026-12-29-2335"></script><script src="js/base.js?v=2026-12-29-2335"></script><script src="js/ice.js?v=2026-12-29-2335"></script><script src="js/whole.js?v=2026-12-29-2335"></script><script src="js/story.js?v=2026-12-29-2335"></script><script src="js/story2.js?v=2026-12-29-2335"></script><script src="js/story3.js?v=2026-12-29-2335"></script><script src="js/story4.js?v=2026-12-29-2335"></script><script src="js/story5.js?v=2026-12-29-2335"></script><script src="js/story6.js?v=2026-12-29-2335"></script>
-<script src="js/main.js?v=2026-12-29-2335"></script>
+<script>window.BUILD='2026-12-29-2341'</script><script>window.STAMP='29 December 2026, 23:41'</script><script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/util.js?v=2026-12-29-2341"></script>
+<script src="js/gfx.js?v=2026-12-29-2341"></script>
+<script src="js/models.js?v=2026-12-29-2341"></script>
+<script src="js/hull.js?v=2026-12-29-2341"></script>
+<script src="js/models2.js?v=2026-12-29-2341"></script><script src="js/fightdata.js?v=2026-12-29-2341"></script>
+<script src="js/audio.js?v=2026-12-29-2341"></script>
+<script src="js/mendata.js?v=2026-12-29-2341"></script>
+<script src="js/men.js?v=2026-12-29-2341"></script>
+<script src="js/crew.js?v=2026-12-29-2341"></script>
+<script src="js/gadgets.js?v=2026-12-29-2341"></script>
+<script src="js/cabin.js?v=2026-12-29-2341"></script>
+<script src="js/nav.js?v=2026-12-29-2341"></script><script src="js/clock.js?v=2026-12-29-2341"></script><script src="js/calm.js?v=2026-12-29-2341"></script><script src="js/duel.js?v=2026-12-29-2341"></script><script src="js/phase.js?v=2026-12-29-2341"></script><script src="js/plane.js?v=2026-12-29-2341"></script>
+<script src="js/air.js?v=2026-12-29-2341"></script><script src="js/down.js?v=2026-12-29-2341"></script><script src="js/dir.js?v=2026-12-29-2341"></script>
+<script src="js/b17data.js?v=2026-12-29-2341"></script>
+<script src="js/real.js?v=2026-12-29-2341"></script>
+<script src="js/fighters.js?v=2026-12-29-2341"></script><script src="js/wing.js?v=2026-12-29-2341"></script>
+<script src="js/fly.js?v=2026-12-29-2341"></script>
+<script src="js/field.js?v=2026-12-29-2341"></script>
+<script src="js/spot.js?v=2026-12-29-2341"></script>
+<script src="js/tour.js?v=2026-12-29-2341"></script>
+<script src="js/hud.js?v=2026-12-29-2341"></script>
+<script src="js/hands.js?v=2026-12-29-2341"></script><script src="js/deck.js?v=2026-12-29-2341"></script><script src="js/brass.js?v=2026-12-29-2341"></script><script src="js/smoke.js?v=2026-12-29-2341"></script><script src="js/skin.js?v=2026-12-29-2341"></script><script src="js/blood.js?v=2026-12-29-2341"></script><script src="js/rip.js?v=2026-12-29-2341"></script><script src="js/blaze.js?v=2026-12-29-2341"></script><script src="js/sounds.js?v=2026-12-29-2341"></script><script src="js/recorded.js?v=2026-12-29-2341"></script><script src="js/lull.js?v=2026-12-29-2341"></script><script src="js/events.js?v=2026-12-29-2341"></script><script src="js/life.js?v=2026-12-29-2341"></script><script src="js/panel.js?v=2026-12-29-2341"></script><script src="js/radio.js?v=2026-12-29-2341"></script>
+<script src="js/ships.js?v=2026-12-29-2341"></script><script src="js/roles.js?v=2026-12-29-2341"></script><script src="js/relay.js?v=2026-12-29-2341"></script><script src="js/net.js?v=2026-12-29-2341"></script><script src="js/dogdata.js?v=2026-12-29-2341"></script><script src="js/base.js?v=2026-12-29-2341"></script><script src="js/ice.js?v=2026-12-29-2341"></script><script src="js/whole.js?v=2026-12-29-2341"></script><script src="js/story.js?v=2026-12-29-2341"></script><script src="js/story2.js?v=2026-12-29-2341"></script><script src="js/story3.js?v=2026-12-29-2341"></script><script src="js/story4.js?v=2026-12-29-2341"></script><script src="js/story5.js?v=2026-12-29-2341"></script><script src="js/story6.js?v=2026-12-29-2341"></script>
+<script src="js/main.js?v=2026-12-29-2341"></script>
 </body>
 </html>
