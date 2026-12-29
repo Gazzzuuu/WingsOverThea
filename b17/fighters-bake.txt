@@ -1,0 +1,55 @@
+import numpy as np,base64,json,sys; sys.path.insert(0,'/home/claude/real'); from ac import load; from tojson import tri
+S='/home/claude/src2/'
+def bake(f,keep,glass,spin,dark,cx,cy,sc):
+    P={0:[],1:[],2:[],3:[]};N={0:[],1:[],2:[],3:[]}
+    for o in load(f)[1]:
+        n=o['name'].split('/')[-1].split('_0')[0].split('_1')[0] if o['name'].startswith('wheeldoor') else o['name']
+        g=1 if o['name'] in glass else 2 if o['name'] in spin else 3 if o['name'] in dark else 0 if o['name'] in keep or n in keep else None
+        if g is None: continue
+        r=tri(o)
+        if not r: continue
+        p=np.array(r['p']).reshape(-1,3);m=np.array(r['n']).reshape(-1,3)
+        q=np.stack([-p[:,2],p[:,1]-cy,p[:,0]-cx],1)*sc; k=np.stack([-m[:,2],m[:,1],m[:,0]],1)
+        P[g].append(q);N[g].append(k)
+    p=[];n=[];c=[]
+    for g in range(4):
+        if P[g]: a=np.concatenate(P[g]);p.append(a);n.append(np.concatenate(N[g]));c.append(len(a))
+        else: c.append(0)
+    p=np.concatenate(p);n=np.concatenate(n);print(f.split('/')[-1],len(p)//3,'tris',p.min(0).round(2),p.max(0).round(2),c)
+    return dict(p=base64.b64encode((p*2000).round().astype('<i2').tobytes()).decode(),n=base64.b64encode((n*127).round().clip(-127,127).astype('i1').tobytes()).decode(),c=c)
+LR=lambda *a:[x+s for x in a for s in('.L','.R')]
+D=dict(
+ fw=bake(S+'FGMEMBERS_fw190/Models/fw190a8.ac',['fuselage','canopy','rudder']+LR('wing','aileron','flap','horstab','elevator','wheeldoor1','wheeldoor2')+[f'wheeldoor1.{s}_{k}' for s in 'LR' for k in(0,1)],['canopyglass','frontglass'],['prophub'],['enginefront','radiator','fuselage.010'],4.2,.12,1.12),
+ bf=bake(S+'FGMEMBERS_bf109/Models/bf109g14.ac',['fuselage_G','canopy_G10','cockpitframe_G','engine','beule_G6','airintake','rudder_w','vstab_w','antenna_G10','geardoor1.R.002']+LR('wing','aileron','flap','hstab','elevator','slat','coolflap','upcoolflap','geardoor1','geardoor2'),['canopyglass_G10','frontglass'],['prophub'],['Circle.012'],-.35,.05,1.14))
+js='''// Twenty-Five - two enemy fighters, from the FlightGear project: Focke-Wulf Fw 190 A-8 and Messerschmitt Bf 109 G-14,
+// both by Detlef Faber, GNU General Public License version 2 (see b17/COPYING.txt). Changed in December 2026: outside parts only,
+// wheels up, turned and scaled, packed as below, and repainted from scratch in Thea's colours by js/fighters.js.
+const FGHT = '''+json.dumps(D,separators=(',',':'))+';\n'
+open('/home/claude/crew/js/fightdata.js','w').write(js);print(len(js))
+import sys; sys.argv=['x']; src=open('/home/claude/real/bakef.py').read(); i=src.index("LR=lambda"); exec(src[:i]); import cv2, base64
+LR=lambda *a:[x+s for x in a for s in('.L','.R')]
+src2=src[src.index("LR=lambda"):src.index("js='''")]; exec(src2)
+J=S+'FGMEMBERS_Ju-88/Models/ju88a4.ac'; M=S+'FGMEMBERS_Me-262/Models/me262.ac'; K=S+'FGMEMBERS_Me163/Models/me163.ac'
+D['ju']=bake(J,['fuselage','nose','cabin','engine.L','engine.L.001','wing.L.001','wing.L.002','wing.L','wing.L.003','rudder','verstab','aileron.L','flap.L','flap.L.001','flap.L.002','flap.L.003','fuselage.002_1','l_geardoor.L','l_geardoor.L.001','r_geardoor.L','r_geardoor.L.001','rl_geardoor.L','rl_geardoor.L.001','rr_geardoor.L','rr_geardoor.L.001']+['horstab.L','horstab.L.001','horstab.L.002','horstab.L.003'],['cabin.001','nose.001'],['prophub','prophub.001'],['exhausts','fuselage.002_0'],5.6,.05,1.0)
+D['me']=bake(M,['fuselage','ailes','moteurs','gouverne','derive','profondeurD','profondeurG','aileronD','aileronG','voletD1','voletD2','voletG1','voletG2','bordcabine','porteA1','porteA2','porteD1','porteD2','porteG1','porteG2'],['verriere','verriere2'],[],['heliceD1','heliceD2','heliceG1','heliceG2'],-.6,.25,1.02)
+D['ko']=bake(K,['Circle.002','Circle.010','Circle.001','Circle.007','Circle.009','Circle.006'],['Circle.011','Circle.004'],[],['Circle'],.1,.2,1.05)
+# outlines, seen from above, from the side and from the front
+def outl(k):
+    d=D[k]; p=np.frombuffer(base64.b64decode(d['p']),'<i2').reshape(-1,3,3)/2000.; s=48; o=640; R=[]
+    for (a,b) in ((0,2),(2,1),(0,1)):
+        im=np.zeros((o*2,o*2),np.uint8)
+        for t in p: cv2.fillConvexPoly(im,np.round(t[:,[a,b]]*s+o).astype(np.int32),255)
+        im=cv2.morphologyEx(im,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); cs,_=cv2.findContours(im,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); c=max(cs,key=cv2.contourArea); c=cv2.approxPolyDP(c,2.6,True)[:,0,:]
+        q=((c-o)/s).round(2); q=q+0.; R.append(q.tolist())
+    print(k,[len(r) for r in R],p.reshape(-1,3).min(0).round(2),p.reshape(-1,3).max(0).round(2)); return R
+O={k:outl(k) for k in D}
+js='''// Twenty-Five - five enemy aircraft, from the FlightGear project (github.com/FGMEMBERS), GNU General Public License version 2
+// or later (see b17/COPYING.txt): Focke-Wulf Fw 190 A-8, Messerschmitt Bf 109 G-14, Junkers Ju 88 A-4 and Messerschmitt Me 163,
+// all by Detlef Faber; Messerschmitt Me 262 by Emmanuel Baranger, Michel Koehne and Laurent Hayvel. Changed in December 2026: outside
+// parts only, wheels up, turned and scaled, packed as below, and repainted from scratch in Thea's colours by js/fighters.js.
+const FGHT = '''+json.dumps(D,separators=(',',':'))+';\n'+'// their outlines from above, from the side and from the front, traced off the same shapes, for spotting them through metal\nconst FGOUT = '+json.dumps(O,separators=(',',':'))+';\n'
+open('/home/claude/crew/js/fightdata.js','w').write(js);print(len(js))
+v=np.zeros((900,1500),np.uint8)
+for i,k in enumerate(O):
+    for j,r in enumerate(O[k]): cv2.fillPoly(v,[np.round(np.array(r)*[1,1 if j==0 else -1]*14+[150+i*300,170+j*300]).astype(np.int32)],255)
+cv2.imwrite('/home/claude/test/outl.png',v)

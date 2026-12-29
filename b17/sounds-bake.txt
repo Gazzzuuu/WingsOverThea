@@ -1,0 +1,33 @@
+import subprocess,numpy as np,base64,json,os
+R=44100
+def rd(f,a=0,d=None):
+    c=["ffmpeg","-v","error","-ss",str(a)]+(["-t",str(d)] if d else [])+["-i",f,"-ac","1","-ar",str(R),"-f","f32le","-"]; return np.frombuffer(subprocess.run(c,capture_output=True).stdout,np.float32).copy()
+def lp(x,k): 
+    X=np.fft.rfft(x);f=np.fft.rfftfreq(len(x),1/R);X*=1/(1+(f/k)**4);return np.fft.irfft(X,len(x))
+def hp(x,k):
+    X=np.fft.rfft(x);f=np.fft.rfftfreq(len(x),1/R);X*=(f/k)**4/(1+(f/k)**4);return np.fft.irfft(X,len(x))
+def fade(x,a=.002,b=.03): n=int(a*R);m=int(b*R);x=x.copy();x[:n]*=np.linspace(0,1,n);x[-m:]*=np.linspace(1,0,m)**2;return x
+def norm(x,p=.9): return x/ (abs(x).max()+1e-9)*p
+def loop(x,xf=.35):
+    n=int(xf*R);y=x[:-n].copy();w=np.linspace(0,1,n);y[:n]=y[:n]*np.sqrt(w)+x[-n:]*np.sqrt(1-w);return y
+B='FGMEMBERS_bf109/Sounds/';O='OpenTTD_OpenSFX/src/wav/osfx_'
+out={}
+g=rd(B+'gunfire_131.wav'); e=np.convolve(abs(g),np.ones(220)/220,'same'); h=np.maximum(0,np.diff(e,prepend=0)); h=np.convolve(h,np.ones(200)/200,'same'); ac=np.correlate(h[:R*2:20],h[:R*2:20],'full')[len(h[:R*2:20])-1:]; lo=int(.04*R/20);hi=int(.2*R/20);per=(lo+ac[lo:hi].argmax())*20/R; print('MG period',round(per,4),'rps',round(1/per,1))
+# onsets
+pk=[];i=0;step=int(per*R)
+while i+step*2<len(h): j=i+h[i:i+step].argmax(); pk.append(j); i=j+int(step*.6)
+pk=[p for p in pk if p>600 and p+int(per*R)<len(g)][2:]
+best=sorted(pk,key=lambda p:-e[p:p+800].mean())[:12:3]
+for k,p in enumerate(best): out['mg%d'%k]=norm(fade(g[p-300:p-300+int(per*R*.98)],.001,.02))
+c=rd(B+'gunfire_108.wav'); out['cal']=norm(fade(c,.001,.08))
+out['boom0']=norm(fade(rd(O+'18.wav'),.001,.2)); out['boom1']=norm(fade(rd(O+'17.wav'),.001,.2)); out['crash0']=norm(fade(rd(O+'19.wav'),.001,.2)); out['crash1']=norm(fade(rd(O+'53.wav'),.001,.2)); out['tear']=norm(fade(rd(O+'58.wav'),.001,.2))
+out['skid']=norm(rd(O+'23.wav')); out['lock']=norm(fade(rd(B+'canopy-lock.wav'),.001,.05)); out['drop']=norm(fade(rd(B+'bomb_drop.wav'),.001,.05)); out['motor']=norm(fade(rd(B+'gear-down.wav',0,2.6),.01,.5))
+out['eng']=norm(loop(rd('/home/claude/b17src/Sounds/running.wav'),.3),.8); out['plane']=norm(loop(rd(B+'bf109_rpm1.wav',.5,3.0),.4),.8); out['wind']=norm(loop(rd(O+'57.wav',.9,1.35),.4),.8); out['start']=norm(fade(rd('/home/claude/b17src/Sounds/starter.wav',0,7.5),.02,1.6),.85)
+D={}
+for k,x in out.items():
+    x=x.astype('<f4'); br='80k' if k in('eng','plane','boom0','boom1') else '56k'; f='/tmp/%s.mp3'%k
+    if k[:2]=='mg' or k in('cal','eng','plane','wind','skid'): f='/tmp/%s.wav'%k; subprocess.run(["ffmpeg","-v","error","-y","-f","f32le","-ar",str(R),"-ac","1","-i","-","-ar","22050","-c:a","pcm_s16le",f],input=x.tobytes())
+    else: subprocess.run(["ffmpeg","-v","error","-y","-f","f32le","-ar",str(R),"-ac","1","-i","-","-ar","32000","-b:a",br,f],input=x.tobytes())
+    b=open(f,'rb').read(); D[k]=[round(len(x)/R,4),base64.b64encode(b).decode()]; print(k,round(len(x)/R,2),len(b))
+js='''// Twenty-Five - recorded sounds. Who made what, and under which licence, is written out in b17/SOUNDS.txt.
+const SND = '''+json.dumps(D,separators=(',',':'))+';\n'; open('/home/claude/crew/js/sounds.js','w').write(js); print(len(js))

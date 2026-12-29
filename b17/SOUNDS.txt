@@ -1,0 +1,16 @@
+Sounds in js/sounds.js (all cut, filtered, looped and re-encoded in December 2026)
+
+eng, start         running.wav, starter.wav: FlightGear Boeing B-17 (github.com/FGMEMBERS/B-17), GNU GPL v2 or later
+plane, mg0-mg3, cal, lock, drop, motor
+                   Messerschmitt Bf 109 G-14 by Detlef Faber (github.com/FGMEMBERS/bf109), GNU GPL v2
+From OpenSFX (github.com/OpenTTD/OpenSFX), Creative Commons Attribution 3.0 unless noted (creativecommons.org/licenses/by/3.0):
+boom0              "Explosion" by Janis Lukss
+boom1, crash0      "Crash", "Big crash": original "crash.wav" by sagetyrtle, edited by Janis Lukss
+crash1             original "CRASH2.wav" by NoiseCollector and "Snare 4.wav" by VEXST, edited by Richard Wheeler
+tear               original "wfl5.5_snap.wav" by Derek Murphy and "crashB.wav" by Matias.Reccius, edited by Richard Wheeler
+wind               original "wind1.wav" by Anton, edited by Janis Lukss
+skid               original "CarStartSkidCrash.wav" by musicmasta1, edited by Wuzzy, CC0
+
+Models: js/fightdata.js holds the outsides of five aircraft from the FlightGear project (github.com/FGMEMBERS), all GNU GPL v2 or later:
+Focke-Wulf Fw 190 A-8, Messerschmitt Bf 109 G-14, Junkers Ju 88 A-4 and Messerschmitt Me 163, by Detlef Faber; and Messerschmitt Me 262
+by Emmanuel Baranger, Michel Koehne and Laurent Hayvel. New paint. The scripts are in fighters-bake.txt and sounds-bake.txt.

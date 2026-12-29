@@ -1,0 +1,126 @@
+import sys; sys.path.insert(0,'/home/claude/real')
+import numpy as np,json,gzip,base64,io,os
+from PIL import Image
+from ac import load
+import tojson; tri=tojson.tri
+S3='/home/claude/src3/'
+def join(L): return [np.concatenate(x) for x in zip(*L)]
+def thin(P,N,U,cell):
+    q=np.round(P/cell).astype(int); _,inv=np.unique(q,axis=0,return_inverse=True); inv=inv.ravel(); c=np.zeros((inv.max()+1,3)); n=np.zeros(inv.max()+1); np.add.at(c,inv,P); np.add.at(n,inv,1); c/=n[:,None]
+    t=inv.reshape(-1,3); keep=(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2]); k=np.repeat(keep,3); return c[inv][k],N[k],U[k]
+def ship(name,f,sx,sy,sz,cy,cz,groups,props,tex,credit,tur=None,extra=None):
+    O=load(S3+f)[1]; main={}
+    for o in O: main.setdefault(o['name'],[]).append(o)
+    sc=np.array([sx,sy,sz])
+    def conv(o,off=(0,0,0),c=True,uv=None):
+        r=tri(o)
+        if not r: return None
+        p=np.array(r['p']).reshape(-1,3)-np.array(off); n=np.array(r['n']).reshape(-1,3); u=np.array(r['u']).reshape(-1,2)
+        P=np.stack([-p[:,2],p[:,1],p[:,0]],1)*sc+(np.array([0,cy,cz]) if c else 0); N=np.stack([-n[:,2]/sx,n[:,1]/sy,n[:,0]/sz],1); N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
+        if uv is not None: u=uv(u,o,p,n)
+        return P,N,u
+    uvf=extra.get('uv') if extra else None
+    G=lambda L:join([q for n in L for o in main[n] for q in [conv(o,uv=uvf)] if q])
+    parts={k:G(v) for k,v in groups.items() if v}
+    cen={}
+    for k,(blades,bol) in props.items():
+        V=np.concatenate([main[b][0]['V'] for b in bol]); cen[k]=[float(-(V[:,2].min()+V[:,2].max())/2*sx),float((V[:,1].min()+V[:,1].max())/2*sy+cy),float(np.concatenate([main[b][0]['V'] for b in blades])[:,0].mean()*sz+cz)]
+    blades,bol=props['GI']; V=np.concatenate([main[b][0]['V'] for b in bol]); BL=np.concatenate([main[b][0]['V'] for b in blades]); hub=(BL[:,0].mean(),(V[:,1].min()+V[:,1].max())/2,(V[:,2].min()+V[:,2].max())/2); ps=(sx+sy)/2
+    def pc(o):
+        r=tri(o); p=np.array(r['p']).reshape(-1,3)-np.array(hub); n=np.array(r['n']).reshape(-1,3); u=np.array(r['u']).reshape(-1,2)
+        if uvf: u=uvf(u,o,p,n)
+        return np.stack([-p[:,2],p[:,1],p[:,0]],1)*ps,np.stack([-n[:,2],n[:,1],n[:,0]],1),u
+    parts['prop']=join([pc(main[b][0]) for b in list(dict.fromkeys(blades+bol))]); R=float(np.linalg.norm(parts['prop'][0][:,:2],axis=1).max())
+    if tur:
+        solid,glass=tur; V=main[solid][0]['V']; mid=(V.min(0)+V.max(0))/2; lo=V[:,1].min(); off=(mid[0],lo,mid[2]); parts['tur']=conv(main[solid][0],off,False,uvf)
+        if glass: parts['turg']=conv(main[glass][0],off,False)
+    al=[parts[k] for k in ('hull','rest','glass') if k in parts]+([parts['mark']] if 'mark' in parts else [])
+    parts['lod']=thin(*join([parts[k] for k in ('hull','rest','glass') if k in parts]),.26)
+    blob=b''; meta={'cen':cen,'pr':R,'p':{}}
+    def app(a):
+        nonlocal blob
+        while len(blob)%4: blob+=b'\0'
+        o=len(blob); blob+=a.tobytes(); return o
+    for k,(P,N,U) in parts.items():
+        lo=P.min(0); s=np.maximum((P.max(0)-lo)/65535,1e-9); ul=U.min(0); us=np.maximum((U.max(0)-ul)/65535,1e-9); q=np.concatenate([np.round((P-lo)/s),np.round((U-ul)/us),np.round(N*127)+200],1).astype(np.int64); u,ix=np.unique(q,axis=0,return_inverse=True); ix=ix.ravel()
+        t=ix.reshape(-1,3); t=t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])]
+        assert len(u)<65536,(k,len(u))
+        meta['p'][k]=dict(n=len(u),t=len(t),lo=[round(float(x),6) for x in lo],sc=[float('%.6g'%x) for x in s],ul=[round(float(x),6) for x in ul],us=[float('%.6g'%x) for x in us],pos=app(u[:,:3].astype(np.uint16)),uv=app(u[:,3:5].astype(np.uint16)),nor=app((u[:,5:]-200).astype(np.int8)),ix=app(t.astype(np.uint16))); print(name,k,len(u),len(t),P.min(0).round(2),P.max(0).round(2))
+    z=gzip.compress(blob,9); T={}
+    for n,(im,s,ql) in tex.items():
+        im=(Image.open(S3+im) if isinstance(im,str) else im).convert('RGB').resize((s,s),Image.LANCZOS); b=io.BytesIO(); im.save(b,'webp',quality=ql,method=6); T[n]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(); print(n,len(b.getvalue()))
+    out='/home/claude/crew/js/ship_%s.js'%name
+    open(out,'w').write("/* "+credit+" */\n'use strict';\nSHIPD."+name+" = "+json.dumps(meta,separators=(',',':'))+";\nSHIPD."+name+".tex = "+json.dumps(T)+";\nSHIPD."+name+".bin = '"+base64.b64encode(z).decode()+"';\n"); print(name,len(z),os.path.getsize(out),cen,'R',R)
+GPL="Free to use, change and pass on under the GNU General Public License, version 2 or later (gnu.org/licenses/gpl-2.0.html). No warranty.\n   Changed here, December 2026: scaled, turned, joined, thinned and packed. This file is under the same licence."
+which=sys.argv[1:]
+def olive(f):
+    a=np.asarray(Image.open(S3+f).convert('RGB')).astype(float); r,g,b=a[...,0],a[...,1],a[...,2]; l=a.mean(2); pink=np.clip((r-b-14)/18,0,1)*np.clip((l-90)/30,0,1)*(np.abs(r-g-(g-b)*1.0)<34)*(r<235); t=np.array([96,92,62])[None,None]*(l/150)[...,None]; a=a*(1-pink[...,None])+t*pink[...,None]; return Image.fromarray(np.clip(a,0,255).astype(np.uint8))
+if 'b24' in which:
+    M='B-24-Liberator/Models/'
+    ship('b24',M+'b24.ac',1.2,1.08,1.30,.56,2.9,dict(hull=['fuselage','tourelletail','tourvitres'],wire=['cables','antenne'],rest=['ailes','ailes2','aileronD','aileronG','derives','directionD','directionG','moteurs','porteAD','porteAG','porteD','porteG','profondeur','voletD','voletG','trous','souteD1','souteD2','souteG1','souteG2'],gear=['axeDB','axeDH','axeGB','axeGH','roueD','roueG','axeAB','roueA'],glass=['vitres']),
+      {k:(['helice'+k],['bol'+k]) for k in ('GE','GI','DE','DI')},{'olive':(olive(M+'texture.png'),1024,80),'pink':(M+'texture.png',1024,80),'stripes':(M+'Liveries/41-23667.png',1024,80),'tiger':(M+'Liveries/41-24215.png',1024,80),'scarlet':(M+'Liveries/41-23737.png',1024,80)},
+      "Consolidated B-24 model: Emmanuel Baranger (helijah) and the FlightGear project, github.com/FGMEMBERS/B-24-Liberator. "+GPL,('tourelle','vitretourelle'))
+if 'lanc' in which:
+    M='Avro-Lancaster/Models/'
+    ship('lanc',M+'lancaster.ac',1.30,1.2,1.30,-.55,2.4,dict(hull=['fuselage','tourelle','tourvitres','tournez','tmp01','guns'],wire=['cables','antenne'],rest=['ailes','ailes2','aileronD','aileronG','derives','directionD','directionG','echappes','moteursE','moteursI','porteDE','porteDI','porteGE','porteGI','profondeur','trous','voletDE','voletDI','voletGE','voletGI'],gear=['axeD1','axeD2','axeD3','axeD4','axeG1','axeG2','axeG3','axeG4','roueD','roueG','roueA'],glass=['vitreavant','vitrenez','vitres','vitretourelle']),
+      {k:(['helice'+k],['bol'+k]) for k in ('GE','GI','DE','DI')},{'night':(M+'texture.png',1024,80),'pa474':(M+'Liveries/pa474.png',1024,80),'jj':(M+'Liveries/jj.png',1024,80),'maple':(M+'Liveries/rcaf.png',1024,80)},
+      "Avro Lancaster model: Emmanuel Baranger (helijah) and the FlightGear project, github.com/FGMEMBERS/Avro-Lancaster. "+GPL,('tourelletoit','vitretourelletoit'))
+if 'b29' in which:
+    M='b29/Models/'; O={o['name']:o for o in load(S3+M+'b29.ac')[1]}
+    nose=[n for n in O if n.startswith('NoseW') or n.startswith('NG') or 'NoseWheel' in n or 'FrontT' in n or 'FrontW' in n]; print('nose gear',nose)
+    # one sheet: bare metal in the top left, everything else as small flat patches along the bottom
+    from PIL import ImageDraw,ImageFont,ImageFilter
+    W=2048; keys=['dark','glass','tyre','strut','prop','tip','yellow','black']; pats={'dark':(24,25,26),'glass':(20,28,34),'tyre':(24,24,25),'strut':(130,134,136),'prop':(26,27,28),'tip':(206,160,30),'yellow':(196,150,30),'black':(12,12,12)}
+    # side view: 30 m along, 8.2 m up. top view: 44 m across, 21 m... only wings and tailplane need it
+    SX=W/30.4; SY=0; SH=int(8.3*SX); S2=SH+6; TX=W/44.4; TY=S2+SH+8; TH=int(7.4*TX); QY=TY+TH+8; QH=int(5*TX); FY=QY+QH+8
+    def sheet(kind):
+        rng=np.random.RandomState(5); base=dict(silver=(168,172,176),redtail=(168,172,176),black=(58,60,64))[kind]; n=np.zeros((2048,2048)); 
+        for c,a in((16,7),(48,5),(160,4),(700,3)):
+            g=Image.fromarray((rng.rand(max(2,2048//(2048//c)),c)*255).astype(np.uint8)).resize((2048,2048),Image.BICUBIC); n+=(np.asarray(g)/255-.5)*2*a
+        im=Image.fromarray(np.clip(np.array(base)[None,None]+n[...,None],0,255).astype(np.uint8)); d=ImageDraw.Draw(im); ln=tuple(int(c*.62) for c in base); hi=tuple(min(255,int(c*1.12)) for c in base)
+        def panels(x0,y0,x1,y1,px,py,sd):
+            r=np.random.RandomState(sd); x=x0; 
+            while x<x1:
+                w=px*(.7+r.rand()*.7); k=.90+r.rand()*.18
+                y=y0
+                while y<y1:
+                    h=py*(.7+r.rand()*.7); q=.93+r.rand()*.13; box=(int(x),int(y),int(min(x+w,x1)),int(min(y+h,y1))); c=im.crop(box) if box[2]>box[0] and box[3]>box[1] else None
+                    if c: im.paste(Image.eval(c,lambda v:max(0,min(255,int(v*k*q)))),box[:2])
+                    y+=h; d.line((x,min(y,y1),min(x+w,x1),min(y,y1)),fill=ln,width=1)
+                x+=w; d.line((x,y0,x,y1),fill=ln,width=1); d.line((x+1,y0,x+1,y1),fill=hi,width=1)
+        panels(0,0,W,SH,86,46,1); panels(0,S2,W,S2+SH,86,46,4); panels(0,TY,W,TY+TH,92,54,2); panels(0,QY,W,QY+QH,70,50,3); d.rectangle((0,FY,W,W),fill=base)
+        P=lambda x,y:(x*SX,(6.62-y)*SX)
+        def star(cx,cy,r,bars=True):
+            navy=(26,40,74); wh=(226,226,218)
+            if bars: d.rectangle((cx-r*2,cy-r*.27,cx+r*2,cy+r*.27),fill=navy); d.rectangle((cx-r*1.92,cy-r*.20,cx+r*1.92,cy+r*.20),fill=wh)
+            d.ellipse((cx-r*1.06,cy-r*1.06,cx+r*1.06,cy+r*1.06),fill=navy); pt=[]
+            for i in range(10):
+                a=i*np.pi/5; q=r if i%2==0 else r*.382; pt.append((cx+np.sin(a)*q,cy-np.cos(a)*q))
+            d.polygon(pt,fill=wh)
+        f=lambda z:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',z); ink=(24,24,24) if kind!='black' else (190,60,40); inkt=ink if kind!='redtail' else (230,226,210)
+        for side in(0,1):
+            oy=S2*side; Q=lambda x,y:(x*SX,(6.62-y)*SX+oy)
+            if kind=='redtail': a=Q(24.2,6.6); b=Q(29.8,1.55); d.rectangle((a[0],a[1],b[0],b[1]),fill=(166,38,28))
+            if kind=='black': a=Q(0,.0); d.rectangle((0,a[1],W,oy+SH),fill=(20,21,23))
+            x,y=Q(19.1,.25); star(x,y,.62*SX)
+            def word(x,y,t,z,c):
+                g=f(z); bb=g.getbbox(t); w,h=bb[2]+8,bb[3]+8; m=Image.new('L',(w,h),0); ImageDraw.Draw(m).text((2,2),t,font=g,fill=255); m=m.transpose(Image.FLIP_LEFT_RIGHT) if side else m; p=Q(x,y); im.paste(Image.new('RGB',(w,h),c),(int(p[0]-w/2),int(p[1]-h/2)),m)
+            word(27.2,4.2,'K',118,inkt); word(27.0,2.45,'463502',46,inkt); word(21.9,.30,'25',64,ink); a=Q(1.4,1.55); b=Q(4.6,1.25); d.rectangle((a[0],a[1],b[0],b[1]),fill=(40,44,34))
+        for zz in(-14.,14.): star((zz+22.2)*TX,TY+3.3*TX,1.0*TX)
+        for i,k in enumerate(keys): d.rectangle([i*256,2048-140,i*256+255,2047],fill=pats[k])
+        return im
+    def uvf(u,o,p,n):
+        t=(o['tex'] or '').lower(); nm=o['name']
+        if 'aluminum.png' in t and not nm.startswith('TopFront'):
+            if nm in('Wing','WingPanel') or 'Flap' in nm or 'Aileron' in nm: return np.stack([(p[:,2]+22.2)*TX/W,1-(TY+(p[:,0]-8.2)*TX)/W],1)
+            if nm in('Hstab','Elevator'): return np.stack([(p[:,2]+22.2)*TX/W,1-(QY+(p[:,0]-24.3)*TX)/W],1)
+            if nm.startswith('Cowl') or nm.startswith('Intake') or 'GearDoor' in nm: return np.stack([(p[:,0]*SX%900+500)/W,1-((3.0-p[:,1])*SX)/W],1)
+            zc=np.repeat(p[:,2].reshape(-1,3).mean(1),3); nz=np.repeat(n[:,2].reshape(-1,3).mean(1),3); sd=np.where(np.abs(nz)>.25,nz>0,zc>0); return np.stack([np.clip(p[:,0],0,30.2)*SX/W,1-(np.clip((6.62-p[:,1])*SX,1,SH-2)+np.where(sd,0,S2))/W],1)
+        k='tyre' if 'tire' in t else 'strut' if 'strut' in t else 'prop' if 'prop' in t else 'glass' if 'window' in nm.lower() else 'black' if 'inky' in nm.lower() or 'well' in t else 'dark'
+        i=keys.index(k); return np.tile(np.array([[(i+.5)/8,.03]]),(len(p),1))
+    hull=['Fuselage','FuselagePanel','OpaqueWindows','TailGunBall','TailGunShield','RearDorsalTurret','RearVentTurret','LFOBombDoor','LROBombDoor','Fuselage.003','RROBombDoor','LONoseGearDoor','RONoseGearDoor']; hull=[n for n in hull if n in O]
+    rest=['Wing','WingPanel','Hstab','Vstab','RudderFin','Elevator','LeftFlap','RightFlap','LeftAileron','RightAileron']+['Cowl%d'%i for i in range(1,5)]+['Intake%d'%i for i in range(1,5)]+['InkyDepths%d'%i for i in range(1,5)]+['Exhaust%d'%i for i in range(1,5)]+['OutGearDoor%d'%i for i in range(1,5)]; rest=[n for n in rest if n in O]
+    gear=[n for n in O if ('Gear' in n and ('Fork' in n or 'Strut' in n)) or n in('LeftWheels','RightWheels','NGStrut')]+[n for n in nose if n not in('NGStrut','TopFrontTurCollar') and not n.startswith('NoseGearBay')]; gear=list(dict.fromkeys(gear)); print('gear',gear)
+    E={'GE':1,'GI':2,'DI':3,'DE':4}; hubs={k:[n for n in O if n.startswith('Blade%d'%i)] for k,i in E.items()}
+    ship('b29',M+'b29.ac',1.05,1.05,1.0,.02,-12.4,dict(hull=hull,rest=rest,gear=gear,glass=['Windows-Cockpit']),{k:(hubs[k],hubs[k]) for k in E},{k:(sheet(k),2048,82) for k in('silver','redtail','black')},
+      "Boeing B-29 model: Joshua Babcock, Vivian Meazza and the FlightGear project, github.com/FGMEMBERS/b29. "+GPL,('ForeDorsalTurret',None),{'uv':uvf})
