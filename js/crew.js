@@ -64,8 +64,10 @@ const CREW = {
   dur(j, c) { return ({ fire: 9, leak: 8, crank: 13, hang: 8, line: 8, eng: 5, start: 9, aid: 10, o2: 5, ammo: 2.5 }[j.k] || 0) / (.55 + .75 * this.sk(c)) * (HAS('quick') ? .62 : 1); },
   still(j) { return j.k === 'idle' ? (j.auto || HELD(j.at)) && (!j.h || AC.holes.includes(j.h)) : j.k === 'man' || this.troubles().some(t => t.key === j.key) || j.k === 'ammo' && AC.spare >= 0; },
 
+  // two seats up front. When somebody sits in his, the co-pilot moves to the other, and he moves back when it is free
+  front2() { if (NET.cl) return; const c = this.by('co'); if (!c || !c.i || c.hum || !this.able(c) || c.gone) return; const me = PL.st === 'pilot', R = me && PL.side || NET.sits('co'), L = me && !PL.side || NET.sits('pilot'), sit = k => Object.assign(c, { at: k, job: null, x: STN[k].x, y: STN[k].y, z: STN[k].z, ry: STN[k].ry }); if (R && !L && c.at === 'co' && !c.job) sit('pilot'); else if (R && L && (c.at === 'co' || c.at === 'pilot') && !c.job) c.job = { k: 'idle', auto: 1, up: 1, at: 'co', act: 0, ph: 'go', t: 0, T: 9e9, sp: { x: .30, z: -4.35, ry: 0 } }; else if (!R && c.at === 'pilot' && !c.job) c.job = { k: 'man', st: 'co', ph: 'go', t: 0, quiet: 1 }; else if (!R && c.job && c.job.up) c.job = { k: 'man', st: 'co', ph: 'go', t: 0, quiet: 1 }; },
   tick(dt) {
-    const hi = this.high(), A = AC; if (A.dead) return; this.mend(dt);
+    this.front2(); const hi = this.high(), A = AC; if (A.dead) return; this.mend(dt);
     // oxygen: three systems, ten hoses, and one small bottle each
     for (let i = 0; i < 3; i++) if (this.cut[i] && this.sys[i] > 0) { this.sys[i] = Math.max(0, this.sys[i] - dt * 1.3); if (!this.sys[i]) { this.cut[i] = 0; this.say('top', `${SYSN[i][0].toUpperCase() + SYSN[i].slice(1)} oxygen is empty. The men there have about three minutes left in their bottles.`, 1); } }
     for (const c of this.men) {
