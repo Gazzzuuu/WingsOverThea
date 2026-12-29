@@ -3,7 +3,7 @@
 const SPOT = {
   C: [['top', 'top', 0, 9, -.10, 1.6], ['ball', 'ball', 0, 9, -1.6, .10], ['rear', 'rear', PI, 1.0, -.8, .8], ['port', 'port', -PI / 2, 1.1, -.8, .8], ['star', 'star', PI / 2, 1.1, -.8, .8], ['bomb', 'bomb', 0, 1.0, -.9, .8], ['co', 'co', .5, 1.2, -.25, .9]], t: 0,
   // somebody has to be looking after the set. The operator does it by himself; you do it better; nobody does it not at all
-  set() { const c = CREW.on('radio'), me = PL.st === 'radio' || NET.at('radio'); return AC.ground || !AC.live() ? 0 : me ? (HAS('set') ? 1.95 : 1.35) : c ? .72 + .28 * CREW.sk(c) : 0; },
+  set() { const c = CREW.on('radio'), me = PL.st === 'radio' || NET.at('radio'); return AC.ground || !AC.live() || GAD.S.brk ? 0 : me ? (HAS('set') ? 1.95 : 1.35) : c ? .72 + .28 * CREW.sk(c) : 0; },
   tick(dt) {
     this.t -= dt; if (this.t > 0) return; this.t = .2; const set = this.k = this.set(), far = set * 3400 * (HAS('eyes') ? 1.35 : 1), nw = [];
     for (const f of AIR.fs) { if (!f.hostile || f.hp <= 0) continue; const d = f.d;

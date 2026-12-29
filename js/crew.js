@@ -3,7 +3,7 @@
 const STN = { // where a man works: the spot, which way he faces, whether he sits, and the oxygen system that feeds him
   pilot: { n: 'Pilot', x: -.46, z: -5.42, y: FLC, ry: 0, sit: 1, s: 0 }, co: { n: 'Co-pilot', x: .46, z: -5.42, y: FLC, ry: 0, sit: 1, s: 0 },
   nav: { n: 'Navigator', x: -.27, z: -7.302, y: FLN, ry: PI / 2, sit: 1, s: 0 }, bomb: { n: 'Bombardier', x: .34, z: -7.58, y: FLN, ry: 0, sit: 1, s: 0, gun: 'nose' },
-  top: { n: 'Top turret', x: 0, z: -4.02, y: .74, ry: 0, sit: 1, s: 0, gun: 'top' }, radio: { n: 'Radio', x: .60, z: -.40, y: FL, ry: -PI / 2, sit: 1, s: 1 },
+  top: { n: 'Top turret', x: 0, z: -4.02, y: 1.01, ry: 0, sit: 1, s: 0, gun: 'top' }, radio: { n: 'Radio', x: .60, z: -.40, y: FL, ry: -PI / 2, sit: 1, s: 1 },
   ball: { n: 'Ball turret', x: 0, z: BZ, y: FL - .98, ry: PI, sit: 1, s: 1, gun: 'ball' }, port: { n: 'Left waist', x: -.60, z: BWZ(-1) + .10, y: FL, ry: PI / 2, s: 2, gun: 'port' },
   star: { n: 'Right waist', x: .60, z: BWZ(1) - .06, y: FL, ry: -PI / 2, s: 2, gun: 'star' }, rear: { n: 'Tail', x: 0, z: 12.02, y: FL, ry: PI, sit: 1, s: 2, gun: 'rear' }
 };
