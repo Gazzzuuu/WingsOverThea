@@ -72,16 +72,18 @@ const SKIES = {
 const SKY = {
   k: null, build(scene) {
     this.mat = new T.ShaderMaterial({
-      depthWrite: false, depthTest: false, side: T.BackSide, uniforms: { ...ENV }, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: GN + GSKY + `uniform vec4 uHc;varying vec3 vD;float nb(vec2 p){return textureLod(uNS,p/23.,0.).b*.62+textureLod(uNS,p/9.6+.31,0.).b*.36;}
+      depthWrite: false, depthTest: false, side: T.BackSide, uniforms: { ...ENV, uBow: this.uB = uf(new T.Vector2()) }, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: GN + GSKY + `uniform vec4 uHc;uniform vec2 uBow;varying vec3 vD;float nb(vec2 p){return textureLod(uNS,p/23.,0.).b*.62+textureLod(uNS,p/9.6+.31,0.).b*.36;}
       float cur(vec2 p){float x=p.x,y=p.y+uT*.004;float w=sin(x*.55+uT*.03)*.9+sin(x*1.35-uT*.05+1.)*.38+(vn(vec2(x*1.1,uT*.04))-.5)*1.3;float s=0.;for(int i=0;i<3;i++){float o=float(i)*1.9-1.6;float q=(y-o-w*(1.-float(i)*.22))*5.2;float r=exp(-q*q)+.09*exp(-max(q,0.)*1.3)*step(0.,q);float ray=.30+1.1*pow(vn(vec2(x*(7.+float(i)*3.)+q*.35,uT*.35+float(i)*9.)),2.);s+=r*ray*(.35+.9*vn(vec2(x*.5+float(i)*5.,uT*.05)));}return s;}
       void main(){vec3 d=normalize(vD);if(uUnder>.5){gl_FragColor=vec4(uDeep*(1.+2.5*max(d.y+.2,0.)),1.);return;}
        if(d.y<0.){gl_FragColor=vec4(skyB(normalize(vec3(d.x,abs(d.y)*.5+.012,d.z))),1.);return;}vec3 c=skyB(d);float h=max(d.y,0.);
        if(uStar>0.){vec3 q=d*150.;vec3 i=floor(q);float s=h21(i.xy+i.z*31.7);vec3 f=fract(q)-.5;float m=smoothstep(.34,.0,length(f))*step(.9955,s)*(.6+.4*sin(uT*3.+s*9e3));c+=uStar*m*smoothstep(0.,.25,h)*mix(vec3(.7,.8,1.),vec3(1.,.85,.7),fract(s*77.))*1.3;}
-       c+=uGlow*smoothstep(.99955,.9997,dot(d,uSun))*9.;
+       c+=uGlow*smoothstep(.99955,.9997,dot(d,uSun))*9.*smoothstep(.80,.50,uCloud);
        if(uAur>0.&&d.y>.03){vec3 a=vec3(0);vec2 k=vec2(d.x*.8+d.z*.6,d.z*.8-d.x*.6)/(d.y+.12);float j=h21(gl_FragCoord.xy)*.6;for(int i=0;i<26;i++){float f=(float(i)+j)/26.;float e=cur(k*(1.+f*.85));a+=e*exp(-f*2.6)*mix(vec3(.10,1.,.42),vec3(.62,.14,.62),smoothstep(.12,.9,f));}c+=a*uAur*.036*smoothstep(.02,.16,d.y)*(1.-uCloud*.6);}
        if(d.y>.005){vec2 p=d.xz/(d.y+.11)*1.3;float n=fb(p+uT*.004)+.35*fb(p*3.1-uT*.006)-.17;float k=smoothstep(1.-uCloud,1.35-uCloud*.8,n+.12)*smoothstep(.0,.13,d.y);vec3 cc=mix(uHor*.85+uZen*.4,uHor*.5+uZen*.7,smoothstep(.4,.9,n))+uGlow*pow(max(dot(d,uSun),0.),3.)*.35+uSunC*.12;c=mix(c,cc,k*.88);}
        if(d.y>.005&&uHc.x+uHc.y>0.){vec2 p=d.xz/(d.y+.13);float ca=cos(uHc.z),sa=sin(uHc.z);p=mat2(ca,sa,-sa,ca)*p+uHc.w;p.x+=uT*.0016;float fd=smoothstep(.01,.17,d.y);vec2 w=p+vec2(0.,(nb(p*.5)-.47)*1.9);float s=nb(vec2(w.x*.5,w.y*3.6))*.62+nb(vec2(w.x*1.6+3.,w.y*11.))*.38,ci=smoothstep(.38,.70,s)*smoothstep(.36,.64,nb(p*.40+7.));
         float r=.5+.5*sin(p.y*13.+nb(p*1.3)*8.),ri=smoothstep(.38,.95,r*.62+nb(p*vec2(7.,12.))*.5)*smoothstep(.44,.62,nb(p*.55+19.));float k2=clamp(ci*uHc.x+ri*uHc.y,0.,1.)*fd,sd=max(dot(d,uSun),0.);vec3 c2=uHor*.62+uZen*.45+uSunC*(.34+1.1*pow(sd,8.))+uGlow*pow(sd,4.)*.35;c=mix(c,c2,k2*.78);}
+       if(uBow.x>.01){float sa=acos(clamp(dot(d,uSun),-1.,1.));vec3 r=(vec3(sa)-vec3(.378,.386,.394))*vec3(44.,40.,34.);vec3 ring=exp(-r*r)*smoothstep(.0,.08,d.y);float e=(d.y-uSun.y)*20.,f=(sa-.40)*24.;c+=uSunC*(ring*.075+vec3(1.,.9,.74)*exp(-e*e-f*f)*.34+smoothstep(.386,.42,sa)*smoothstep(.62,.42,sa)*.018)*uBow.x;}
+       if(uBow.y>.01){float aa=acos(clamp(-dot(d,uSun),-1.,1.));vec3 r=(vec3(aa)-vec3(.745,.728,.710))*62.,s2=(vec3(aa)-vec3(.888,.906,.925))*48.;c+=(exp(-r*r)*.24+exp(-s2*s2)*.07+smoothstep(.72,.60,aa)*.022)*uBow.y*(uSunC*.6+.25)*smoothstep(-.02,.05,d.y);}
        gl_FragColor=vec4(c,1.);}` });
     this.mesh = new T.Mesh(new T.SphereGeometry(10, 32, 20), this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = -10; scene.add(this.mesh);
   },
