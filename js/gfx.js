@@ -178,7 +178,7 @@ const raidLand = (id, seed, tg) => { const t = { id, R: 26000, N: 440, c: [[.05,
     y = lerp(-11, y, Math.max(smooth(w * .7, w + 240, d), nn, ss)); return lerp(sea, y, smooth(-300, 260, i)); } };
   const pad = (x, z, h, len, w) => t.pads.push({ x, z, h, len, w, y: Math.max(9, t.h(x, z)) }); pad(-19000, 600, 250 * DEG, 2000, 46); t.pads[0].fl = 400; for (const q of tg || []) pad(...q); return t; };
 const LAND = {
-  th: null, h(x, z) { const t = this.th; let y = t.h(x, z); for (const p of t.pads) { if (p.skip) continue; const s = Math.sin(p.h), c = Math.cos(p.h), dx = x - p.x, dz = z - p.z, a = Math.abs(dx * s - dz * c) - p.len / 2, b = Math.abs(dx * c + dz * s) - p.w / 2, d = Math.max(a, b), e = p.fl || 150; if (d < e + 270) y = lerp(p.y, y, smooth(e, e + 270, d)); } return y; },
+  th: null, h(x, z) { return this.hh(this.th, x, z); }, hh(t, x, z) { let y = t.h(x, z); for (const p of t.pads) { if (p.skip) continue; const s = Math.sin(p.h), c = Math.cos(p.h), dx = x - p.x, dz = z - p.z, a = Math.abs(dx * s - dz * c) - p.len / 2, b = Math.abs(dx * c + dz * s) - p.w / 2, d = Math.max(a, b), e = p.fl || 150; if (d < e + 270) y = lerp(p.y, y, smooth(e, e + 270, d)); } return y; },
   // ground you could hit: sea counts as zero
   g(x, z) { const y = this.h(x, z); return y < 0 ? 0 : y; },
   use(k, scene) {

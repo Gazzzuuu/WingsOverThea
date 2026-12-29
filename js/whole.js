@@ -1,27 +1,57 @@
 // Twenty-Five - the missions that begin in the middle, flown from our own runway and back to it.
 'use strict';
+// the weather closes in, and when it opens you are somewhere else. Nothing stops, nobody leaves his seat, and nothing goes black
+const VEIL = {
+  k: 0, to: 0, f: null, b: null, reset() { this.k = this.to = 0; this.f = null; this.b = null; },
+  look() { const c = CLOUD.u.uCl.value; this.b = { fog: SKY.k.fog, c: [c.x, c.y, c.z, c.w], w: ENV.uCw.value.x, s: SKY.name }; },
+  go(f) { if (this.f || this.to) return 0; this.f = f; this.to = 1; this.look(); return 1; },
+  put(u) { const b = this.b, c = b.c, y = AC.y, q = smooth(.40, .95, u), f = u * u * u; ENV.uFog.value = b.fog + f * .010; const lo = lerp(c[0], y - 900, q), hi = lerp(c[1], y + 900, q); CLOUD.u.uCl.value.set(lo, hi, lerp(c[2], -.45, q), lerp(c[3], 2.2, q)); POST.occ.uCl.value.set(lo, hi, 0, 0); ENV.uCw.value.x = lerp(b.w, hi, q); },
+  tick(dt) { if (!this.k && !this.to) return; if (this.b && this.b.s !== SKY.name) this.look(); this.k = step(this.k, this.to, dt / (this.to ? 7 : 6)); if (this.k >= 1 && this.f && PL.mode === 'walk' && !AC.dead && !AC.doom) { const f = this.f; this.f = null; f(); this.look(); this.hold = 1.6; } if (this.to && !this.f && (this.hold -= dt) < 0) this.to = 0; const b = this.b; if (!this.k && !this.to) { ENV.uFog.value = b.fog; CLOUD.u.uCl.value.set(...b.c); POST.occ.uCl.value.set(b.c[0], b.c[1], 0, 0); ENV.uCw.value.x = b.w; this.b = null; } else this.put(this.k); }
+};
+// handing one part of a mission over to the next while the aircraft keeps flying
+const FLOW = {
+  on: 0, same: 0, SP: {},
+  // terrain takes a moment to work out, so do it a few rows at a time on the way there
+  w: null, warm(t) { if (!t || t.grid || t.gen) return; const n = t.N, R = t.R; t.gen = { j: 0, H: new Float32Array((n + 1) * (n + 1)) }; this.w = t; }, work() { const t = this.w; if (!t) return; const n = t.N, R = t.R, s = R * 2 / n, G = t.gen, t0 = performance.now(); while (G.j <= n && performance.now() - t0 < 2.2) { const j = G.j++; for (let i = 0; i <= n; i++) G.H[j * (n + 1) + i] = LAND.hh(t, -R + i * s, -R + j * s); } if (G.j > n) { if (!t.grid) t.grid = { n, R, s, H: G.H }; t.gen = null; this.w = null; } },
+  // into the cloud, and out of it on the other side
+  cloud(f, t) { const go = () => f(); if (!VEIL.go(go)) return 0; GAME.tc = 1; CREW.say('nav', t || 'Thick cloud ahead. We go through it, and we should be nearly there on the other side.'); return 1; },
+  into(f) {
+    const G = GAME, t = f.land(); this.same = LAND.th && t.id === LAND.th.id ? 1 : 0; Object.assign(G, { goals: [], on: {}, ats: [], whens: [], eachs: [], poi: null, tc: 1, ord: 0, run: 0, won: 0, fl: f }); if (!this.same) G.track = null; PHASE.reset(); SC.clear(); for (const q of AIR.fs) if (q.hostile) q.set('leave'); AIR.shells = []; AIR.hot = false; BOARD.reset(); EV.reset(); DUEL.reset(); DIR.reset(); CALM.reset(); DOWN.cd = 40;
+    // the clock of the mission starts again, so everything that remembers a time forgets it
+    const d = G.t; G.t = 0; for (const k in SAYQ) delete SAYQ[k]; Object.assign(AC, { hT: -99, wT: 0, slT: 0, stw: 0, wps: null, route: null, q: 0, way: 0, man: 0, doorT: 0, cable: 0 }); Object.assign(PL, { hotT: 0, call: 0, gr: 0, warm: 0 }); AIR.rmU = AIR.rmF = AIR.nmT = 0; SLOW.next = (SEA.real || 0) + 25; for (const c of CREW.men) { c.ft = -9; c.wkT = 0; c.warm = c.warm ? Math.max(0, c.warm - d) : 0; } NAV.reset(); FOC.f = null;
+    if (!this.same) { WING.clear(); AIR.clear(); LAND.use(t, OUT); SKY.set(f.sky); SEA.set(f.sea ?? .35, rnd(TAU)); FX.clear(); }
+    this.on = 1; try { f.run(G.api()); } finally { this.on = 0; }
+  },
+  // a real raid first, and what it is remembered for on the way back from it
+  raid(i, id, run, o) {
+    const sf = kind => ({ kind, m: null, sea: .35, b: [], run, land: () => FLIGHT('quick', i).land(), ...o, sp: id, whole: WH() ? 1 : 0 }); this.SP[id] = sf;
+    return kind => { const f = FLIGHT(kind, i), r = f.run; f.sky = o.sky; f.ease = o.ease; f.run = g => { r(g); if (NET.on) return; const S = GAME.S, e0 = LAND.th.ec(0); let q = 0;
+      g.each(() => { if (q || GAME.S !== S || !S.home || S.ld || AC.ground || AC.doom || AC.dead || PL.mode !== 'walk' || PL.rope || PL.top || SC.eye && SC.eye.full || EV.a || BOARD.live() || S.drop > 1 && GAME.t - S.drop < 14 || AC.x > e0 + o.lim) return; q = 1; const go = () => { const n = sf(kind); Object.assign(n, { st: f.st, t: f.t, date: f.date, i: f.i }); if (!o.group) WING.clear(); this.into(n); }; PHASE.clear(); if (o.group) go(); else { this.cloud(go, 'Cloud ahead, and a lot of it. Stay close to the others.'); g.at(6, () => CREW.say('rear', 'I can’t see the group any more.')); } }); }; return f; };
+  }
+};
 const WHOLE = {
   HOME: () => FLIGHT('quick', 0).land(), sky(f) { const s = (STORY.L[f.st] || {}).field; return SKIES[s] ? s : 'day'; },
-  wrap(f) { if (NET.on || f.m) return f; f.whole = WH() ? 1 : 0; return { nx: f, kind: f.kind, st: f.st, t: f.t, date: f.date, m: null, b: [], sea: .35, sky: this.sky(f), land: this.HOME, run: g => this.out(g, f) }; },
+  wrap(f) { if (NET.on || f.m || f.sp) return f; f.whole = WH() ? 1 : 0; return { nx: f, kind: f.kind, st: f.st, t: f.t, date: f.date, m: null, b: [], sea: .35, sky: this.sky(f), land: this.HOME, run: g => this.out(g, f) }; },
   // up, away, and out over the sea
   out(g, f) {
     FIELD.base(); const P = LAND.th.pads[0], s = Math.sin(P.h), c = Math.cos(P.h), S = TRIP.open(g, {}), say = (h, t) => CREW.say(h, t); S.floor = 25; AC.reset({ x: P.x - s * (P.len / 2 - 90), z: P.z + c * (P.len / 2 - 90), h: P.h, ground: true, bombs: 8, lights: 1 }); PL.reset({ x: 0, z: .9, yaw: 0 }); HUD.card(f.t, 'You are on our own runway, with the engines off.'); GAME.track = [[P.x, P.z, 0, 'field'], [-7000, 600, 0, 'out to sea']];
     g.goal('eng', 'Press Enter and the co-pilot takes off. Or sit in the pilot’s seat and press 1, 2, 3 and 4 to start the engines yourself', { n: () => PL.st === 'pilot' ? `${AC.live()} of 4 turning` : '' }); g.when(() => AC.live() === 4, () => { g.ok('eng'); if (g.has('sea')) return; g.goal('to', `Hold W for full power. At 110 mph, ${OPT.yoke ? 'pull the mouse towards you' : 'move the mouse up'} to lift off`); });
     g.on('airborne', () => { g.ok('to'); if (g.has('sea')) return; PHASE.roll(g, ['raid', 'birds', 'ahead', 'prop']); g.at(6, () => PHASE.offer('go', 'Take-off', f.t, () => this.next(f))); g.goal('sea', 'Press G to raise the wheels, then fly out over the sea. Press X to make time run faster', { n: () => MI(Math.max(0, -7600 - AC.x)) }); say('co', 'Off the ground.'); }); g.on('landed', () => { if (g.has('sea')) this.next(f); });
+    if (!f.go) { const t = f.land(); g.each(() => { if (g.has('sea')) FLOW.warm(t); }); }
     const go = () => { AC.hold(); AC.ap.alt = 1800; AC.route = [-6000, 600]; }; g.when(() => g.has('sea') && AC.agl() > 270 && AC.ap.on && AC.ap.m === 'hold', go); g.each(() => { if (g.has('sea') && !AC.ground && AC.agl() > 270 && AC.ap.on && AC.ap.m === 'hold' && !AC.route && PL.st !== 'pilot') go(); });
     g.when(() => g.has('sea') && AC.x > -7600, () => { g.ok('sea'); GAME.tc = 1; PHASE.clear(); say('nav', 'That’s our coast behind us.'); g.at(3, () => this.next(f)); });
   },
-  next(f) { const was = GAME.fl, on = () => { CLOCK.keep = 1; GAME.start(f); CLOCK.keep = 0; }; if (SKIP.on && !SKIP.d || GAME.manual && !SKIP.on || SKIP.on) return setTimeout(() => { if (GAME.fl === was && GAME.state === 'play') on(); }, 0); SKIP.go(f.back ? 'The mission' : 'Take-off', f.back ? 'The way home' : f.t, f.back ? 60 : 50, on); },
+  next(f) { const was = GAME.fl; if (!f.go && !AC.ground) { const go = () => { f.whole = f.back ? 0 : f.whole; FLOW.into(f); }; if (SKIP.on) return setTimeout(() => { if (GAME.fl === was && GAME.state === 'play') go(); }, 0); if (VEIL.to) return; return FLOW.cloud(go, f.back ? 'Cloud between us and home. Hold her steady and we come out over our own sea.' : 0); } const on = () => { CLOCK.keep = 1; GAME.start(f); CLOCK.keep = 0; }; if (SKIP.on && !SKIP.d || GAME.manual && !SKIP.on || SKIP.on) return setTimeout(() => { if (GAME.fl === was && GAME.state === 'play') on(); }, 0); SKIP.go(f.back ? 'The mission' : 'Take-off', f.back ? 'The way home' : f.t, f.back ? 60 : 50, on); },
   // trying again goes straight back to where it went wrong
-  again(f) { if (f.st === undefined) return f; const n = STORY.one(f.st, f.kind); if (n.m || f.nx) return STORY.flight(f.st, f.kind); n.whole = WH() ? 1 : 0; return n; },
+  again(f) { if (f.st === undefined) return f; if (f.sp && FLOW.SP[f.sp]) { const n = FLOW.SP[f.sp](f.kind), s = STORY.L[f.st], r = n.run; return Object.assign(n, { st: f.st, t: f.t, date: f.date, i: f.i, run: g => { r(g); HUD.card(s.t, s.w); } }); } const n = STORY.one(f.st, f.kind); if (n.m || f.nx) return STORY.flight(f.st, f.kind); n.whole = WH() ? 1 : 0; return n; },
   // a mission that ends in the air still has to come home
   home(won, R) {
-    const f = GAME.fl; if (!f || !f.whole || f.back || !won || !f.go && AC.ground && AC.landed) return false; const c = f.go ? null : { hull: AC.hull, holes: AC.holes, eng: AC.eng.map(e => ({ ...e, fire: 0 })), men: CREW.men.map(m => ({ hurt: m.hurt, hp: m.hp, ban: m.ban, dead: m.dead })) };
+    const f = GAME.fl; if (!f || !f.whole || f.back || !won || !f.go && AC.ground && AC.landed) return false; if (VEIL.to || VEIL.k) return true; const c = f.go ? null : { hull: AC.hull, holes: AC.holes, eng: AC.eng.map(e => ({ ...e, fire: 0 })), men: CREW.men.map(m => ({ hurt: m.hurt, hp: m.hp, ban: m.ban, dead: m.dead })) };
     this.next({ kind: f.kind, st: f.st, t: f.t, date: f.date, m: null, b: [], sea: .3, sky: this.sky(f), land: this.HOME, back: 1, run: g => this.in(g, f, R, c) }); return true;
   },
   in(g, f, R, c) {
-    FIELD.base(); const S = TRIP.open(g, { x: -5200, y: 1500, z: 900, h: 268 * DEG, v: 72, bombs: 0, fuel: .2, alt: 1300 }); S.floor = 14; S.ok = 1; if (c) { AC.hull = Math.max(30, c.hull); AC.holes = c.holes; IN.holes(); AC.eng.forEach((e, i) => Object.assign(e, c.eng[i])); S.keep = 2; CREW.men.forEach((m, i) => { if (i) Object.assign(m, c.men[i]); }); }
-    const end = t => { GAME.fl = f; f.whole = 0; if (t) R.t = `${R.t || ''} ${t}`; GAME.finish(1, R); }; this.leg(g, S, 'The way home'); g.on('landed', () => { g.ok('land'); end(); }); g.on('landing', () => end('You came the last few miles by parachute.')); g.on('lost_', () => end('The aircraft did not survive the landing, but you did.'));
+    FIELD.base(); const S = TRIP.open(g, { x: -5200, y: 1500, z: 900, h: 268 * DEG, v: 72, bombs: 0, fuel: .2, alt: 1300 }); S.floor = 14; S.ok = 1; if (c && !FLOW.on) { AC.hull = Math.max(30, c.hull); AC.holes = c.holes; IN.holes(); AC.eng.forEach((e, i) => Object.assign(e, c.eng[i])); S.keep = 2; CREW.men.forEach((m, i) => { if (i) Object.assign(m, c.men[i]); }); }
+    AC.route = [-12000, 900]; const end = t => { GAME.fl = f; f.whole = 0; if (t) R.t = `${R.t || ''} ${t}`; GAME.finish(1, R); }; this.leg(g, S, 'The way home'); g.on('landed', () => { g.ok('land'); end(); }); g.on('landing', () => end('You came the last few miles by parachute.')); g.on('lost_', () => end('The aircraft did not survive the landing, but you did.'));
   },
   // is home far enough off to be worth flying to?
   far() { const P = LAND.th.pads[0]; return !!GAME.fl.whole && P.x < -12000 && Math.hypot(P.x - AC.x, P.z - AC.z) > 3500; },
