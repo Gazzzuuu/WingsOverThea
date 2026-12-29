@@ -49,7 +49,7 @@ const AU = {
   shriek(v) { for (const [f, d] of [[1, 0], [1.34, .03], [.76, .05]]) { this.tone('sawtooth', 780 * f, 1290 * f, .5, .10 * v, { a: .12, at: d }); this.tone('sawtooth', 1290 * f, 360 * f, 2.1, .11 * v, { a: .05, at: .5 + d }); } this.noise('bandpass', 1900, 700, 2.4, .5 * v, { a: .3 }); this.tone('sine', 95, 34, 3, .5 * v, { a: .3 }); },
   wing(v) { this.noise('lowpass', 420, 60, 1.9, v, { a: .35, brown: 1 }); this.noise('bandpass', 240, 90, 1.6, v * .5, { a: .3 }); this.tone('sine', 41, 24, 1.5, v * .6, { a: .3 }); },
   caw(n = 2) { for (let i = 0; i < n; i++) { const at = i * .34, f = rnd(.94, 1.06); for (const k of [1, 1.5, 2.02]) this.tone('sawtooth', 610 * f * k, 430 * f * k, .23, .06 / k, { at, a: .03 }); this.noise('bandpass', 1500, 1050, .22, .30, { at, a: .03, q: 2.4 }); } }, flap() { for (let i = 0; i < 6; i++) this.noise('bandpass', 700, 260, .08, .3, { at: i * .1 }); },
-  fall_(t) { this.tone('sine', 1500, 560, Math.max(.4, t), .035, { a: .4 }); },
+  fall_(t) { this.tone('sine', 1500, 560, Math.max(.4, t), .012, { a: .4 }); },
   splash(v) { this.noise('bandpass', 900, 260, 1.5, v, { out: 1, a: .03 }); }, hit() { this.noise('bandpass', 2900, 1300, .06, .34); this.tone('triangle', 900, 500, .06, .1); },
   zip() { this.noise('bandpass', rnd(3000, 5200), 900, .16, .13, { out: 1, q: 3 }); }, lampClick(d) { this.noise('bandpass', d ? 1900 : 1400, 900, .035, .3); },
   bell(n = 9) { for (let i = 0; i < n; i++) { const at = i * .115; this.tone('square', 830, 822, .09, .07, { at }); this.tone('triangle', 2090, 2060, .1, .1, { at }); } }, whistle(t) { this.fall_(t || 1); },
