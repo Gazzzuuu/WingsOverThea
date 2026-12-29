@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Twenty-Five</title>
+<title>Wings Over Thea</title>
 <meta name="claude:search" content="First-person B-17 bomber game in the browser, set in an alternative 1943 against the invented country of Thea. A real modelled Flying Fortress to walk through and climb out on: fight fires on the wing in the wind, shoot boarders who jump across from fighters, throw live shells out of the window, man any gun, drop bombs, tell the co-pilot to take off. 25 raids with ten crewmen and an upgrade after each.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,7 @@ details{font-size:16.5px;color:var(--dim)}summary{cursor:pointer;color:var(--sno
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{padding:5px 12px;border:1px solid rgba(238,240,234,.28);border-radius:2px;min-height:36px;color:var(--snow)}.seg button[aria-pressed=true]{background:var(--snow);color:#0b1716}
 </style>
 <section id="title" class="screen"><div class="in">
-  <h1>Twenty-Five</h1>
+  <h1>Wings Over Thea</h1>
   <p class="lead">Norland, 1943. Thea holds everything on the other side of the sea. You have a bomber, nine other men, and twenty-five missions to fly before any of you goes home.</p>
   <div id="log" role="img"></div>
   <div id="load" role="status"><p id="lt">Loading</p><div id="bar"><i></i></div></div>
@@ -94,10 +94,10 @@ details{font-size:16.5px;color:var(--dim)}summary{cursor:pointer;color:var(--sno
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}
 @media(max-width:760px){#hint{display:none}}
 </style>
-<div id="hud" hidden><ul id="goals"></ul><div id="chap" aria-hidden="true"></div><div id="card" hidden></div><div id="tc"></div><ul id="trb" aria-live="polite"></ul><div id="ord" hidden></div><div id="prompt" hidden></div><div id="news" hidden role="status"></div><div id="phase" hidden></div><div id="pop" hidden aria-live="polite"></div><div id="say" aria-live="polite"></div>
+<div id="hud" hidden><ul id="goals"></ul><div id="chap" aria-hidden="true"></div><div id="card" hidden></div><div id="tc"></div><ul id="trb" aria-live="polite"></ul><div id="ord" hidden></div><div id="prompt" hidden></div><div id="news" hidden role="status"></div><div id="phase" hidden></div><div id="lull" hidden></div><div id="pop" hidden aria-live="polite"></div><div id="say" aria-live="polite"></div>
   <div id="strip"><div id="dmg" aria-hidden="true"></div><div class="d"><span id="sd"></span><small id="su"></small></div><div class="c" id="sc"></div><div class="bars" id="bars"></div><div id="pips"></div><div id="note"></div></div><div id="hint"></div><div id="ammo" hidden></div></div>
 <div id="bhud" hidden><ul id="bgoal"></ul><div id="bsay" role="status"></div><div id="bpr" hidden></div><div id="bhint"></div></div>
-<div id="fade"></div><div id="skip" hidden role="status"></div>
+<div id="fade"></div><div id="skip" hidden role="status"></div><div id="cards" hidden role="dialog" aria-label="Cards"></div>
 
 <style>
 #bunk{display:grid;place-items:center end;padding:20px clamp(20px,7vw,120px);background:linear-gradient(270deg,rgba(5,12,12,.86),rgba(5,12,12,.3) 60%,transparent)}#bunk .in{width:min(400px,100%);display:grid;gap:12px}#bunk h2,#sleep h2{margin:0;font:400 clamp(44px,7vw,68px)/1 Yesteryear,cursive;color:#f0e8d0;text-wrap:balance}#bunk p{margin:0;font-size:19px}#bl{margin:0;padding:0;list-style:none;display:grid;gap:6px}#bl li:not(:has(button)){display:flex;justify-content:space-between;padding:6px 14px;opacity:.6}#bl li.on:not(:has(button)){opacity:1;color:#e7d9ac;background:rgba(221,211,180,.14)}#bl button,#bup{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 16px 7px;min-height:44px;font-size:19px}#bl button:hover,#bl button:focus-visible,#bup:hover{background:#efe6cb}#bl b{color:#8c2415}#bup{width:auto;justify-self:start}
@@ -160,6 +160,9 @@ summary{font:700 19px var(--st);text-transform:uppercase;list-style:none;color:v
 #newv{position:fixed;left:50%;top:14px;translate:-50% 0;z-index:99}
 #prompt em{font-style:normal;opacity:.82;margin-left:18px;font-size:.86em}
 .lway{display:flex;flex-wrap:wrap;gap:14px}.lbox{flex:1 1 260px;display:grid;gap:12px;align-content:start;justify-items:start;padding:14px 16px 16px;background:rgba(244,240,225,.06);border-top:3px solid var(--mut)}.lbox[hidden]{display:none}.lbox h3{margin:0;font:700 22px/1.1 var(--st);color:var(--white)}.lbox .lf{width:100%}.lbox .lc input{width:100%!important}.lh{flex-wrap:wrap}#lwho{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#lwho .ls{margin-right:4px}.lp{display:inline-flex;gap:8px;align-items:baseline;padding:5px 11px;font:600 17px var(--ui);color:var(--white);background:rgba(244,240,225,.08);border-bottom:3px solid var(--mut)}.lp.on{border-color:#7fc46a}.lp i{font-style:normal;font-size:14.5px;color:var(--mut)}#lnote[hidden]{display:none}#lmis{display:flex;flex-wrap:wrap;gap:12px 18px}#lob #lobin{width:min(720px,100%);max-width:none}#lob .lr:last-child{position:sticky;bottom:0;padding:10px 0;background:#0c0f0a}
+#lull{position:absolute;left:22px;top:38vh;width:min(300px,32vw);display:grid;gap:7px;border-left:4px solid var(--yel);padding:3px 0 5px 14px;animation:in .5s}#lull[hidden]{display:none}#lull b{font:700 18px/1.2 var(--ui);color:var(--yel)}#lull p{margin:0;font:600 17px/1.2 var(--ui);color:var(--white)}#lull i{display:block;font-style:normal;font-size:15px;color:var(--mut)}
+#cards{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:4;width:min(620px,94vw);background:#1d3a26;border:10px solid #4b3421;box-shadow:0 24px 80px rgba(0,0,0,.7);padding:18px 26px 16px;display:grid;gap:14px;color:var(--white)}#cards[hidden]{display:none}#cards p{margin:0}.ch{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.ch h3{margin:0;font:700 28px/1.1 var(--st)}.ch b{font:700 32px/1 var(--num);color:var(--yel)}.ch small{font-size:17px;color:var(--white)}.hn>p{font:600 18px var(--ui);color:#cfdcc8;margin-bottom:6px!important}.hn>p b{margin-left:12px;font-size:22px;color:var(--white)}.hn>div{display:flex;gap:8px;min-height:112px}.cd{width:78px;height:110px;background:#f3ecd6;color:#1b1c14;display:grid;grid-template-rows:auto 1fr;padding:6px 9px;border-radius:5px;box-shadow:0 3px 8px rgba(0,0,0,.4);animation:in .2s}.cd b{font:700 30px/1 var(--num)}.cd i{font:400 44px/1 serif;font-style:normal;place-self:center}.cd.rd{color:#b3200f}.cd.bk{background:repeating-linear-gradient(45deg,#7c2417 0 7px,#94331f 7px 14px);border:5px solid #f3ecd6}.cd.no{background:none;box-shadow:none;border:2px dashed rgba(255,255,255,.2)}.cm{font:600 20px/1.3 var(--ui);min-height:1.3em}.ck{display:flex;flex-wrap:wrap;gap:6px 22px;font:600 17px var(--ui);color:#cfdcc8}.cs3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cs3>div{background:rgba(0,0,0,.28);padding:12px 12px 14px;display:grid;gap:6px;align-content:start;justify-items:start}.cs3 b{font:700 20px/1.15 var(--ui)}.cs3 p{font:500 16px/1.3 var(--ui);color:#cfdcc8}.cs3 em{font:700 17px var(--ui);color:var(--yel)}.cs3 .got em{color:#a9d69a}
+body.radio :is(#phase,#lull,#strip,#hint,#goals,#chap,#trb,#tc){visibility:hidden}body.radio #say{bottom:1.5vh}
 #skip{position:fixed;inset:0;z-index:5;background:#0b0d08;display:grid;place-content:center;justify-items:center;gap:26px;text-align:center;color:var(--white);padding:20px}#skip[hidden]{display:none}#skip p,#sleep .skr p{margin:0}.sk0{font:700 clamp(24px,3.6vh,34px)/1.1 var(--st);color:var(--yel)}.skr{display:flex;flex-wrap:wrap;gap:20px 44px;align-items:center;justify-content:center}.skr b{display:block;font:700 clamp(74px,13vh,124px)/.9 var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em}.skr p{font:600 clamp(20px,2.8vh,26px)/1.3 var(--ui);color:var(--yel);min-width:15ch}.clk{width:min(230px,34vh);height:auto;display:block}.clk .rim{fill:#2a2d20}.clk .fc{fill:#efe7cc}.clk path{stroke:#1b1c14;fill:none;stroke-linecap:butt}.clk text{font:700 19px var(--num);text-anchor:middle;fill:#1b1c14}.clk .sweep{fill:#f3b61f;stroke:none;opacity:.75}.clk .hh{stroke-width:9;stroke-linecap:round}.clk .mh{stroke-width:5.5;stroke-linecap:round}.clk .pin{fill:#c2331c}.skw{display:flex;align-items:center;gap:16px;font:600 clamp(18px,2.6vh,24px)/1.2 var(--ui);color:var(--mut)}.skw .to{color:var(--white)}.skw i{width:clamp(70px,14vw,190px);height:4px;background:rgba(244,240,225,.18);position:relative}.skw i::after{content:'';position:absolute;inset:0;background:var(--yel);transform-origin:0 50%;transform:scaleX(var(--u,0))}#tc small{display:block;font:600 19px/1.25 var(--ui);color:var(--white);text-align:right}
 body.tick #news{top:33vh!important;top:36vh!important}#news{top:14vh;padding:11px 24px 11px;background:var(--yel);color:var(--metal);border:0;box-shadow:0 10px 50px rgba(0,0,0,.5)}#news b{font:700 17px/1 var(--ui);letter-spacing:0;text-transform:none;color:rgba(17,19,12,.72);margin-bottom:5px}#news span{font:700 clamp(20px,2.8vh,29px)/1.1 var(--st);text-transform:uppercase}#news.opt{background:var(--white)}
 #news.bad{background:var(--rd);padding-block:26px 24px;border:0}#news.bad::before,#news.bad::after{content:"";position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(-55deg,var(--yel) 0 13px,var(--metal) 13px 26px)}#news.bad::before{top:0}#news.bad::after{bottom:0}#news.bad b{color:#ffe2a8}@keyframes alarm{to{background:#ff5a36}}
@@ -210,30 +213,30 @@ body.peek .screen{background:none!important}body.peek .screen .in>*,body.peek #m
 #ewho{margin:0;font:600 17px/1.4 var(--ui);color:var(--mut)}#estamp{position:absolute;left:min(420px,56vw);top:44%;font:700 clamp(44px,8vh,84px)/1 var(--st);text-transform:uppercase;color:var(--rd);border:8px solid var(--rd);padding:10px 24px 4px;rotate:-9deg;animation:stamp .16s cubic-bezier(.2,1.6,.4,1);background:rgba(223,216,193,.92)}@keyframes stamp{from{transform:scale(2.4);opacity:0}}
 #enl .sgn{gap:clamp(8px,1.7vh,22px)}#eroles button{font-size:clamp(20px,3.1vh,32px);min-height:clamp(33px,4.9vh,46px)}@media(max-height:860px){#enl .sub{display:none}#ecard{min-height:0;padding-top:10px}#ecard p{font-size:17px;margin-bottom:5px}.sgn{padding-block:16px}#enl h2{font-size:44px}.sig input{font-size:28px;width:200px}}
 </style>
-<script>window.BUILD='1229-163005'</script><script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/util.js?v=1229-163005"></script>
-<script src="js/gfx.js?v=1229-163005"></script>
-<script src="js/models.js?v=1229-163005"></script>
-<script src="js/hull.js?v=1229-163005"></script>
-<script src="js/models2.js?v=1229-163005"></script><script src="js/fightdata.js?v=1229-163005"></script>
-<script src="js/audio.js?v=1229-163005"></script>
-<script src="js/mendata.js?v=1229-163005"></script>
-<script src="js/men.js?v=1229-163005"></script>
-<script src="js/crew.js?v=1229-163005"></script>
-<script src="js/gadgets.js?v=1229-163005"></script>
-<script src="js/cabin.js?v=1229-163005"></script>
-<script src="js/nav.js?v=1229-163005"></script><script src="js/clock.js?v=1229-163005"></script><script src="js/phase.js?v=1229-163005"></script><script src="js/plane.js?v=1229-163005"></script>
-<script src="js/air.js?v=1229-163005"></script><script src="js/down.js?v=1229-163005"></script><script src="js/dir.js?v=1229-163005"></script>
-<script src="js/b17data.js?v=1229-163005"></script>
-<script src="js/real.js?v=1229-163005"></script>
-<script src="js/fighters.js?v=1229-163005"></script><script src="js/wing.js?v=1229-163005"></script>
-<script src="js/fly.js?v=1229-163005"></script>
-<script src="js/field.js?v=1229-163005"></script>
-<script src="js/spot.js?v=1229-163005"></script>
-<script src="js/tour.js?v=1229-163005"></script>
-<script src="js/hud.js?v=1229-163005"></script>
-<script src="js/hands.js?v=1229-163005"></script><script src="js/deck.js?v=1229-163005"></script><script src="js/brass.js?v=1229-163005"></script><script src="js/smoke.js?v=1229-163005"></script><script src="js/skin.js?v=1229-163005"></script><script src="js/blood.js?v=1229-163005"></script><script src="js/rip.js?v=1229-163005"></script><script src="js/blaze.js?v=1229-163005"></script><script src="js/sounds.js?v=1229-163005"></script><script src="js/recorded.js?v=1229-163005"></script>
-<script src="js/ships.js?v=1229-163005"></script><script src="js/roles.js?v=1229-163005"></script><script src="js/net.js?v=1229-163005"></script><script src="js/dogdata.js?v=1229-163005"></script><script src="js/base.js?v=1229-163005"></script><script src="js/ice.js?v=1229-163005"></script><script src="js/story.js?v=1229-163005"></script><script src="js/story2.js?v=1229-163005"></script><script src="js/story3.js?v=1229-163005"></script><script src="js/story4.js?v=1229-163005"></script><script src="js/story5.js?v=1229-163005"></script><script src="js/story6.js?v=1229-163005"></script><script src="js/whole.js?v=1229-163005"></script>
-<script src="js/main.js?v=1229-163005"></script>
+<script>window.BUILD='1229-165125'</script><script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/util.js?v=1229-165125"></script>
+<script src="js/gfx.js?v=1229-165125"></script>
+<script src="js/models.js?v=1229-165125"></script>
+<script src="js/hull.js?v=1229-165125"></script>
+<script src="js/models2.js?v=1229-165125"></script><script src="js/fightdata.js?v=1229-165125"></script>
+<script src="js/audio.js?v=1229-165125"></script>
+<script src="js/mendata.js?v=1229-165125"></script>
+<script src="js/men.js?v=1229-165125"></script>
+<script src="js/crew.js?v=1229-165125"></script>
+<script src="js/gadgets.js?v=1229-165125"></script>
+<script src="js/cabin.js?v=1229-165125"></script>
+<script src="js/nav.js?v=1229-165125"></script><script src="js/clock.js?v=1229-165125"></script><script src="js/calm.js?v=1229-165125"></script><script src="js/duel.js?v=1229-165125"></script><script src="js/phase.js?v=1229-165125"></script><script src="js/plane.js?v=1229-165125"></script>
+<script src="js/air.js?v=1229-165125"></script><script src="js/down.js?v=1229-165125"></script><script src="js/dir.js?v=1229-165125"></script>
+<script src="js/b17data.js?v=1229-165125"></script>
+<script src="js/real.js?v=1229-165125"></script>
+<script src="js/fighters.js?v=1229-165125"></script><script src="js/wing.js?v=1229-165125"></script>
+<script src="js/fly.js?v=1229-165125"></script>
+<script src="js/field.js?v=1229-165125"></script>
+<script src="js/spot.js?v=1229-165125"></script>
+<script src="js/tour.js?v=1229-165125"></script>
+<script src="js/hud.js?v=1229-165125"></script>
+<script src="js/hands.js?v=1229-165125"></script><script src="js/deck.js?v=1229-165125"></script><script src="js/brass.js?v=1229-165125"></script><script src="js/smoke.js?v=1229-165125"></script><script src="js/skin.js?v=1229-165125"></script><script src="js/blood.js?v=1229-165125"></script><script src="js/rip.js?v=1229-165125"></script><script src="js/blaze.js?v=1229-165125"></script><script src="js/sounds.js?v=1229-165125"></script><script src="js/recorded.js?v=1229-165125"></script><script src="js/lull.js?v=1229-165125"></script><script src="js/radio.js?v=1229-165125"></script>
+<script src="js/ships.js?v=1229-165125"></script><script src="js/roles.js?v=1229-165125"></script><script src="js/net.js?v=1229-165125"></script><script src="js/dogdata.js?v=1229-165125"></script><script src="js/base.js?v=1229-165125"></script><script src="js/ice.js?v=1229-165125"></script><script src="js/story.js?v=1229-165125"></script><script src="js/story2.js?v=1229-165125"></script><script src="js/story3.js?v=1229-165125"></script><script src="js/story4.js?v=1229-165125"></script><script src="js/story5.js?v=1229-165125"></script><script src="js/story6.js?v=1229-165125"></script><script src="js/whole.js?v=1229-165125"></script>
+<script src="js/main.js?v=1229-165125"></script>
 </body>
 </html>

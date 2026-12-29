@@ -1,0 +1,39 @@
+// Wings Over Thea - what makes a fight worth having: somebody leading it, places that hurt, and bombs on parachutes.
+'use strict';
+const DUEL = {
+  G: new Map(), reset() { this.G.clear(); MINES.reset(); },
+  // the first in every bunch leads it. Knock him down and the rest lose heart
+  join(q, id, lead) { if (NET.on) return; let g = this.G.get(id); if (!g) this.G.set(id, g = { L: [], done: 0 }); g.L.push(q); q.grp = g; if (lead) { g.lead = q; q.boss = 1; q.hp = Math.max(q.hp, 8); } },
+  dead(f, by) {
+    const g = f.grp; if (!g || g.done || !f.boss) return; g.done = 1; const L = g.L.filter(q => q !== f && q.hp > 0 && !q.gone && !q.ram && q.st !== 'leave'); let n = 0; for (const q of L) if (rnd() < .75) { q.set('leave'); q.K = null; q.bl = q.big = 0; n++; } if (DIR.g && DIR.g.L.includes(f)) DIR.g = null; if (GAME.S) GAME.S.tw = Math.max(GAME.S.tw || 0, 8);
+    HUD.pop(n ? `Leader down! ${n} of them ${n > 1 ? 'turn' : 'turns'} for home` : 'Leader down!'); DECK.deeds.lead = (DECK.deeds.lead || 0) + (by === 1 ? 1 : 0); if (n) once('ldr', 12, () => CREW.say(pick(['top', 'co']), pick(['That was their leader! The others are leaving!', 'Their leader’s gone! Look, they don’t know what to do!']), 1));
+  },
+  // where a round went in: the engine, the cockpit, or somewhere he can live without
+  at(f, x, y, z) { const p = V(x, y, z).applyMatrix4(_m.copy(f.g.matrixWorld).invert()); if (Math.abs(p.x) < 1.1 && p.z > -1.6 && p.z < 1.6 && p.y > .15) return ['Pilot hit', 2.4]; if (Math.abs(p.x) < 1.2 && p.z <= -1.6) return ['Engine hit', 1.7]; return ['', 1]; },
+  hit(f, b, x, y, z) {
+    if (!b.pl || NET.on || f.side !== 'axis' || f.hp <= 0) return b.k; const [t, k] = this.at(f, x, y, z); if (t) { this.t = t; this.tt = SEA.real; this.nx = x; if (t === 'Engine hit') { f.eh = (f.eh || 0) + 1; if (f.eh > 1) f.smk = 1; } }
+    if (!f.boss && !f.ace && !f.force && !f.ram && !f.o.kind && f.st === 'run' && f.hp - b.k * k > 0 && f.hp - b.k * k < 3 && rnd() < .22) { f.set('leave'); f.K = null; f.smk = 1; f.bl = f.big = 0; HUD.pop('Drove him off'); DECK.deeds.off = (DECK.deeds.off || 0) + 1; } return b.k * k;
+  },
+  tick(dt) { for (const f of AIR.fs) if (f.smk && f.hp > 0 && f.d < 2500 && rnd() < dt * 26) FX.add(f.x, f.y, f.z, 0, 0, 0, 1.8, .8, 1.8, '#2a2624', .5); MINES.tick(dt); },
+  draw(g, u, W, H) {
+    const a = 1 - (SEA.real - (this.tt ?? -9)) / .7; if (a > 0 && GUNST[PL.st]) { g.globalAlpha = Math.min(1, a * 2); HUD.txt(g, this.t, W / 2, H / 2 + 74 * Math.max(u, .8), `700 ${20 * Math.max(u, .8)}px "Barlow Semi Condensed",sans-serif`, 'center', this.t === 'Pilot hit' ? '#ff8a66' : '#ffd873'); g.globalAlpha = 1; }
+    if (PL.mode !== 'walk' || PL.out || !GUNST[PL.st]) return; for (const f of AIR.fs) { if (!f.boss || f.hp <= 0 || f.st === 'leave' || f.d > 1500 || f.d < 40) continue; const q = HUD.pt(f.x, f.y, f.z); if (!q || q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) continue; const k = Math.max(u, .8), y = q[1] - clamp(5200 / f.d, 14, 46) * k; g.globalAlpha = clamp((1500 - f.d) / 300); g.fillStyle = '#f3b61f'; g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 2.5; g.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? 4 : 9) * k, b = i * PI / 5 - PI / 2; g.lineTo(q[0] + Math.cos(b) * r, y + Math.sin(b) * r); } g.closePath(); g.stroke(); g.fill(); HUD.txt(g, 'Leader', q[0], y - 13 * k, `700 ${15 * k}px "Barlow Semi Condensed",sans-serif`, 'center', '#ffd873'); g.globalAlpha = 1; } MINES.draw(g, u, W, H);
+  }
+};
+// bombs hung under parachutes in front of the formation. Shoot them, or go round
+const MINES = {
+  on: 0, L: [], pool: null, reset() { this.on = 0; for (const m of this.L) if (m.o) m.o.visible = false; this.L = []; this.done = 0; },
+  make() { if (this.pool) return; const m = new Mesher(.03, 99); m.cyl(.62, .62, 2.1, 0, 0, 0, '#3b3f33', M.steel, 0, 0, 0, 14); m.ball(.62, 0, -1.05, 0, '#3b3f33', M.steel, 1, .8, 1, 14); m.cyl(.64, .64, .22, 0, .5, 0, '#d8341c', M.enamel, 0, 0, 0, 14); m.cyl(.64, .64, .22, 0, -.3, 0, '#f3b61f', M.enamel, 0, 0, 0, 14); const N = 14, R = [[0, 9.1], [1.6, 8.8], [2.7, 7.9], [3.2, 6.7]]; m.loft(R.map(([r, y]) => Array.from({ length: N + 1 }, (_, i) => [Math.sin(i / N * TAU) * r, y, Math.cos(i / N * TAU) * r])), '#e9e2cd', M.cloth, false, false); m.loft(R.map(([r, y]) => Array.from({ length: N + 1 }, (_, i) => [Math.sin(i / N * TAU) * r, y - .02, Math.cos(i / N * TAU) * r])), '#b9b29c', M.cloth, true, false); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; m.rod(V(Math.sin(a) * 3.2, 6.7, Math.cos(a) * 3.2), V(0, 1.1, 0), .025, '#5b5443', M.cloth, 4); } const G = m.done(); this.pool = Array.from({ length: 7 }, () => { const o = new T.Mesh(G, WORLDMAT); o.visible = false; o.frustumCulled = false; AIR.scene.add(o); return o; }); },
+  start() {
+    if (this.on || NET.on || AC.ap.m === 'to') return 0; this.make(); this.on = 1; this.done = 1; this.t = 0; const n = 5 + (OPT.hard > 1 ? 1 : 0), D = 1500, off = rnd(-13, 13); this.L = Array.from({ length: n }, (_, i) => { const w = AC.toWorld((i - (n - 1) / 2) * 27 + off + rnd(-4, 4), 0, -D - (i % 2) * 55 - rnd(20)); const o = this.pool[i]; o.visible = true; return { x: w.x, y: AC.y + 34 + rnd(-6, 8), z: w.z, o, sd: rnd(9), hp: 2.4, s: rnd(.85, 1.1) }; });
+    const a = AC.toWorld(-520, 0, -D); const q = AIR.fighter('axis', a.x, AC.y + 130, a.z, wrap2(AC.h + PI / 2), { day: 1, k: 'heavy' }); q.st = 'leave'; q.v = 150; q.hp = 20; GAME.tc = 1; CREW.say('bomb', 'He’s dropping bombs in front of us! On parachutes! They’re just hanging there!', 1); HUD.news('Trouble', 'Bombs on parachutes ahead. Shoot them from the nose or top turret, or steer around them', 2); return 1;
+  },
+  boom(m, us) { m.dead = 1; m.o.visible = false; FX.boom(m.x, m.y, m.z, 1.5); FLASH.go(m.x, m.y, m.z, 60); const D = Math.hypot(m.x - AC.x, m.y - AC.y, m.z - AC.z); AU.boom(clamp(1 - D / 1100, .15, .8)); if (us) { AC.hit(.2); AC.shake = .9; } },
+  tick(dt) {
+    if (!this.on) return; this.t += dt; let k = 0; for (const m of this.L) { if (m.dead) continue; const l = AC.toLocal(m.x, m.y, m.z); m.y += clamp((AC.y + 3 - m.y) * .11, -3.2, 1.5) * dt; m.x += WIND.x * dt * .2; m.z += WIND.z * dt * .2; m.o.position.set(m.x, m.y, m.z); m.o.rotation.set(Math.sin(this.t * 1.1 + m.sd) * .10, m.sd, Math.cos(this.t * .9 + m.sd) * .10); m.o.scale.setScalar(m.s * 1.35); if (Math.abs(l.x) < 20 && Math.abs(l.y) < 11 && l.z > -13 && l.z < 18) { this.boom(m, 1); this.hits = (this.hits || 0) + 1; CREW.say('co', 'We hit one! We flew right into it!', 1); continue; } if (l.z > 140) { m.dead = 1; m.o.visible = false; continue; } k++;
+      if (l.z < -60 && l.z > -520) for (const st of ['top', 'nose']) if (PL.st !== st && CREW.on(DOWN.home(st)) && CREW.am[st] > 0 && rnd() < dt * .035) { this.boom(m, 0); break; } }
+    if (!k || this.t > 60) { this.on = 0; for (const m of this.L) m.o.visible = false; if (!this.hits) { HUD.pop('Clear of the bombs'); CREW.say('nav', 'We’re past them. All of them. You can open your eyes.'); } this.hits = 0; }
+  },
+  hit(px, py, pz, b) { if (!this.on) return 0; for (const m of this.L) { if (m.dead || seg(px, py, pz, b.x, b.y, b.z, m.x, m.y, m.z) > (b.pl ? 3.4 : 1.6)) continue; m.hp -= b.k; FX.spark(b.x, b.y, b.z, 4, 2); if (b.pl) { PL.hm = .16; AU.hit(); } if (m.hp <= 0) { this.boom(m, 0); if (b.pl) { PL.hm = .42; HUD.pop('Bomb destroyed'); DECK.deeds.mine = (DECK.deeds.mine || 0) + 1; } } return 1; } return 0; },
+  draw(g, u, W, H) { if (!this.on) return; for (const m of this.L) { if (m.dead) continue; const q = HUD.pt(m.x, m.y + 4, m.z), d = Math.hypot(m.x - AC.x, m.z - AC.z); if (!q) continue; const r = clamp(5200 / d, 8, 60) * Math.max(u, .8); g.strokeStyle = 'rgba(243,182,31,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(q[0], q[1], r, 0, TAU); g.stroke(); if (d < 900) HUD.txt(g, `${Math.round(d * 1.094 / 10) * 10} yd`, q[0], q[1] + r + 15, '600 15px "Barlow Semi Condensed",sans-serif', 'center', '#ffd873'); } }
+};
