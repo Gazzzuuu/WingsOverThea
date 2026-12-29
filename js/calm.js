@@ -3,7 +3,7 @@
 const CALM = {
   l: -99, c: 0, E: 0, et: 0, v: 0, reset() { this.l = -99; this.c = 0; },
   // big things that need you, going on this moment
-  n() { let k = 0; if (EV.a || BOARD.live()) k++; if (PHASE.tm) k++; if (DIR.g) k++; if (MINES.on) k++; if (CREW.men.some(c => c.i && c.kd > 0)) k++; if (AIR.fs.some(f => f.ram && !f.ram.s && f.hp > 0)) k++; return k; },
+  n() { let k = 0; if (EV.a || BOARD.live()) k++; if (PHASE.tm) k++; if (RICH.a && RICH.E[RICH.a.k].p) k++; if (DIR.g) k++; if (MINES.on) k++; if (CREW.men.some(c => c.i && c.kd > 0)) k++; if (AIR.fs.some(f => f.ram && !f.ram.s && f.hp > 0)) k++; return k; },
   // flying together: the same one-thing-at-a-time as alone, two at once only when there are four of you
   first() { const F = GAME.fl || {}; return !!NET.on && (F.st === 0 || !!F.m && F.m.i < 2); }, cap() { return NET.on && DIR.hu() > 3 && !this.first() ? 2 : 1; },
   gap(s) { return s * (this.first() ? 1.8 : 1) * (OPT.hard < .9 ? 1.5 : OPT.hard > 1.2 ? .6 : 1); },
