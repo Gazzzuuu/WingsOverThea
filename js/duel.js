@@ -6,7 +6,7 @@ const DUEL = {
   join(q, id, lead) { if (NET.on) return; let g = this.G.get(id); if (!g) this.G.set(id, g = { L: [], done: 0 }); g.L.push(q); q.grp = g; if (lead) { g.lead = q; q.boss = 1; q.hp = Math.max(q.hp, 8); } },
   dead(f, by) {
     const g = f.grp; if (!g || g.done || !f.boss) return; g.done = 1; const L = g.L.filter(q => q !== f && q.hp > 0 && !q.gone && !q.ram && q.st !== 'leave'); let n = 0; for (const q of L) if (rnd() < .75) { q.set('leave'); q.K = null; q.bl = q.big = 0; n++; } if (DIR.g && DIR.g.L.includes(f)) DIR.g = null; if (GAME.S) GAME.S.tw = Math.max(GAME.S.tw || 0, 8);
-    HUD.pop(n ? `Leader down! ${n} of them ${n > 1 ? 'turn' : 'turns'} for home` : 'Leader down!'); DECK.deeds.lead = (DECK.deeds.lead || 0) + (by === 1 ? 1 : 0); if (n) once('ldr', 12, () => CREW.say(pick(['top', 'co']), pick(['That was their leader! The others are leaving!', 'Their leader’s gone! Look, they don’t know what to do!']), 1));
+    HUD.pop(n ? `Leader down! ${n} of them ${n > 1 ? 'turn' : 'turns'} back` : 'Leader down!'); DECK.deeds.lead = (DECK.deeds.lead || 0) + (by === 1 ? 1 : 0); if (n) once('ldr', 12, () => CREW.say(pick(['top', 'co']), pick(['That was their leader! The others are leaving!', 'Their leader’s gone! Look, they don’t know what to do!']), 1));
   },
   // where a round went in: the engine, the cockpit, or somewhere he can live without
   at(f, x, y, z) { const p = V(x, y, z).applyMatrix4(_m.copy(f.g.matrixWorld).invert()); if (Math.abs(p.x) < 1.1 && p.z > -1.6 && p.z < 1.6 && p.y > .15) return ['Pilot hit', 2.4]; if (Math.abs(p.x) < 1.2 && p.z <= -1.6) return ['Engine hit', 1.7]; return ['', 1]; },
