@@ -1,5 +1,7 @@
 // Twenty-Five - the shell of the Fortress: baked light with a fourth channel for whatever comes in through the windows.
 'use strict';
+// the waist guns are not quite opposite each other: right a little forward, left a little aft, so the two men are not back to back
+const BWZ = s => 5 - s * .18;
 // Floors are not level in a Fortress: the nose is low, the flight deck is high, everything behind it is one long corridor.
 const FL = -.72, FLN = -.92, FLC = -.05, EYE = 1.6;
 const COMP = [{ n: 'Nose', z0: -8.1, z1: -6.5 }, { n: 'Flight deck', z0: -6.5, z1: -3.5 }, { n: 'Bomb bay', z0: -3.5, z1: -.9 }, { n: 'Radio room', z0: -.9, z1: 1.7 }, { n: 'Waist', z0: 1.7, z1: 7.2 }, { n: 'Tail', z0: 7.2, z1: 12.95 }], NC = 6;
@@ -16,7 +18,7 @@ const hc = tab([[-8.1, -.19], [-7.4, -.12], [-6.5, -.06], [-5.6, 0], [7.2, 0], [
 const CZ0 = -6.02, CZ1 = -3.5, cpro = z => { const k = smooth(-4.75, -2, z) * .9, w = 1 - .06 * smooth(-4.8, -3.5, z); return [[.985 * w, .66], [.935 * w, .98 - k * .05], [.80 * w, 1.50 - k * .22], [.48 * w, 1.80 - k * .36], [0, 1.88 - k * .40]]; };
 const inHump = (x, y, z) => { if (z < CZ0 || y < .66) return false; const P = cpro(z); x = Math.abs(x); for (let i = 1; i < P.length; i++) if (y <= P[i][1]) return x < lerp(P[i - 1][0], P[i][0], (y - P[i - 1][1]) / (P[i][1] - P[i - 1][1])); return false; };
 // window openings: side, z0, z1, y0, y1
-const WIN = []; for (const s of [-1, 1]) { WIN.push([s, -7.93, -7.55, -.02, .36], [s, -7.2, -6.84, .02, .40], [s, 4.5, 5.5, -.06, .74], [s, 8.25, 8.6, .16, .46]); WIN.push(s < 0 ? [s, .1, .6, .14, .54] : [s, .95, 1.4, .14, .54]); }
+const WIN = []; for (const s of [-1, 1]) { WIN.push([s, -7.93, -7.55, -.02, .36], [s, -7.2, -6.84, .02, .40], [s, BWZ(s) - .5, BWZ(s) + .5, -.06, .74], [s, 8.25, 8.6, .16, .46]); WIN.push(s < 0 ? [s, .1, .6, .14, .54] : [s, .95, 1.4, .14, .54]); }
 const inWin = (x, y, z) => WIN.some(w => Math.sign(x) === w[0] && z > w[1] && z < w[2] && y > w[3] && y < w[4]);
 const inHatch = (x, y, z) => y > 0 && Math.abs(x) < .40 && z > .35 && z < 1.35;      // the open roof over the radio room
 const BAY = [-3.35, -1.05], BAYA = 146 * DEG, inBay = (a, z) => z > BAY[0] && z < BAY[1] && Math.abs(a) > BAYA; // bomb doors
