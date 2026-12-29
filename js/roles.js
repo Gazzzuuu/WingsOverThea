@@ -1,13 +1,13 @@
 // Twenty-Five - who you are in this crew, and the morning you signed for it.
 'use strict';
 const ROLES = {
-  pilot: { n: 'Pilot', at: ['pilot'], has: ['calm'], d: 'You fly her, and you bring her back. When she is hit it is your hands that keep her level, and nobody jumps until you say so.', e: 'Blasts and rammings throw her about far less while you are at the controls.' },
-  co: { n: 'Co-pilot', at: ['co'], has: ['quick'], d: 'You keep the whole machine running: flying when the pilot cannot, giving the orders, and sending men where they are needed.', e: 'Every man you send does the job half as fast again.' },
+  pilot: { n: 'Pilot', at: ['pilot'], has: ['calm'], d: 'You fly her, and you bring her back. When she is hit it is your hands that keep her level, and nobody jumps until you say so.', e: 'Blasts and rammings shake the aircraft far less while you are at the controls.' },
+  co: { n: 'Co-pilot', at: ['co'], has: ['quick'], d: 'You keep the whole machine running: flying when the pilot cannot, giving the orders, and sending men where they are needed.', e: 'Every man you send finishes his job 50% faster.' },
   eng: { n: 'Flight engineer', at: ['top'], has: ['ext', 'fix'], d: 'Four engines, the fuel, the fires and the top turret. If something is broken, everybody looks at you.', e: 'Repairs, patches and restarts go twice as fast. The fire bottle refills in half the time.' },
-  nav: { n: 'Navigator', at: ['nav'], has: ['lean', 'eyes'], d: 'You know where we are. You sit in the nose with the chart, a pencil and a very cold window.', e: 'She burns a quarter less fuel, and enemies show up on the scope from further off.' },
-  bomb: { n: 'Bombardier', at: ['bomb'], has: ['bombs'], d: 'Nineteen other people do all this so that you can have sixty quiet seconds over the target. After that you have the nose turret.', e: 'Half as many again of the bombs on your signal count.' },
-  radio: { n: 'Radio operator', at: ['radio'], has: ['set'], d: 'You work the scope and the sets. The gunners see what you see, and the escort comes when you call it.', e: 'The scope reaches half as far again, and you can call for fighter cover twice.' },
-  gun: { n: 'Gunner', at: ['port', 'star', 'ball', 'rear'], has: ['cool', 'hot'], d: 'You keep them off us. Pick a window, a turret or the lonely seat in the tail, and learn to lead your target.', e: 'Your guns hit half as hard again and take three times as long to overheat.' }
+  nav: { n: 'Navigator', at: ['nav'], has: ['lean', 'eyes'], d: 'You know where we are. You sit in the nose with the chart, a pencil and a very cold window.', e: 'The aircraft burns 25% less fuel, and radar sees enemies from further away.' },
+  bomb: { n: 'Bombardier', at: ['bomb'], has: ['bombs'], d: 'Nineteen other people do all this so that you can have sixty quiet seconds over the target. After that you have the nose turret.', e: 'Bombs dropped on your signal do 50% more damage.' },
+  radio: { n: 'Radio operator', at: ['radio'], has: ['set'], d: 'You run the radar and the radios. The gunners see what you see, and the escort comes when you call it.', e: 'Radar sees 50% further, and you can call for fighter cover twice.' },
+  gun: { n: 'Gunner', at: ['port', 'star', 'ball', 'rear'], has: ['cool', 'hot'], d: 'You keep them off us. Pick a window, a turret or the lonely seat in the tail, and learn to lead your target.', e: 'Your guns do 50% more damage and take three times as long to overheat.' }
 };
 const ROLEOF = h => Object.keys(ROLES).find(k => ROLES[k].at.includes(h));
 const ROLE = { k: 'pilot', pos: 'pilot', is: k => ROLE.k === k, set(pos) { this.pos = HOMES.includes(pos) ? pos : 'pilot'; this.k = ROLEOF(this.pos); CREW.me = HOMES.indexOf(this.pos); }, has(k) { return ROLES[this.k].has.includes(k); } };

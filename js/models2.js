@@ -1,4 +1,4 @@
-// Twenty-Five - the aeroplane from outside, the things that want to shoot it down, and what is on the ground.
+// Twenty-Five - the aircraft from outside, the things that want to shoot it down, and what is on the ground.
 'use strict';
 const ENGX = [-7.81, -3.63, 3.63, 7.81], ENGZ = [-6.22, -6.92, -6.92, -6.22], ENGYS = [.079, -.402], ENGY = x => Math.abs(x) > 6.2 ? ENGYS[0] : ENGYS[1];
 const airfoil = (m, s, sp, r, t, col, und) => { // s side, sp span list [[x, chord, zc, y, thick]]

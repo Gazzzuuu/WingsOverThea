@@ -37,7 +37,7 @@ const FGH = {
   },
   cuts() { for (const k of ['fw', 'bf', 'ju', 'me', 'ko']) for (const p of 'LRT') this.cut(k, p); },
   loose: [], clear() { for (const o of this.loose) AIR.scene.remove(o.m); this.loose = []; },
-  // true if he lost something and is still more or less one aeroplane
+  // true if he lost something and is still more or less one aircraft
   lose(f) {
     if (!f.m.sk || f.lost) return 0; const r = rnd(); if (r > .82) return 0; const part = r < .33 ? 'L' : r < .66 ? 'R' : 'T', [a, b, o] = this.cut(f.m.sk[0], part), v = f.tv(); f.lost = part; f.g.children[0].geometry = a; const m = new T.Mesh(b, f.mat), p = V(...o).applyMatrix4(f.g.matrixWorld); m.position.copy(p); m.quaternion.copy(f.g.quaternion); AIR.scene.add(m); const s = part === 'L' ? -1 : part === 'R' ? 1 : 0, k = V(s * rnd(5, 11), rnd(3, 9), s ? 3 : 7).applyQuaternion(f.g.quaternion); this.loose.push({ m, t: 9, v: v.clone().multiplyScalar(.88).add(k), w: V(rnd(-3, 3), rnd(-5, 5), rnd(3, 7) * (s || pick([-1, 1]))) }); FX.boom(p.x, p.y, p.z, .45); for (let i = 0; i < 16; i++) FX.add(p.x, p.y, p.z, v.x * .9 + rnd(-16, 16), v.y + rnd(-10, 16), v.z * .9 + rnd(-16, 16), rnd(.8, 2), rnd(.12, .35), 0, '#3a4038', 1, 0, 9, .3); once('wingoff', 25, () => CREW.say(pick(['port', 'rear', 'top']), part === 'T' ? 'You shot his tail clean off!' : 'His wing’s come off! Look at that!')); return 1;
   },
