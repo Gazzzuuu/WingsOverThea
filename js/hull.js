@@ -74,7 +74,7 @@ n=normalize(n+(vec3(vn(q*48.),vn(q*48.+9.),vn(q*48.+17.))-.5)*.08*(1.2-gl));
 #endif
 vec3 WH=vec3(1.,.80,.54),RD=vec3(1.,.075,.035);vec3 L=WH*vL.x*vB.x+RD*vL.y*vB.y+SK*vB.w+vec3(.006,.008,.011)*ao;
 vec3 vd=normalize(cameraPosition-vW),lp=vec3(0.,1.15,vL.z)-vW;vec3 h=normalize(normalize(lp)+vd);float sp=pow(max(dot(n,h),0.),8.+gl*gl*90.)*gl*(.5+vM.y);vec3 sc=mix(vec3(1.),b*2.2+.1,vM.y);
-vec3 c=b*L*(1.-vM.y*.35)+sc*sp*(WH*vL.x*vB.x+RD*vL.y*vB.y)*1.4;c+=sc*SK*vB.w*pow(1.-max(dot(n,vd),0.),3.)*gl*.5;
+vec3 c=b*L*(1.-vM.y*.35)+sc*sp*(WH*vL.x*vB.x+RD*vL.y*vB.y)*1.4;c+=sc*SK*vB.w*pow(1.-clamp(dot(n,vd),0.,1.),3.)*gl*.5;
 vec3 tl=vW-uTP;float td=length(tl);tl/=td;float cone=smoothstep(.86,.97,dot(tl,uTD));float tn=max(dot(n,-tl),0.);c+=(b*tn+sc*pow(max(dot(n,normalize(vd-tl)),0.),30.)*gl*.6)*vec3(1.,.9,.72)*uTI*cone*(.45+.55*ao)/(.5+td*td*.35);
 vec3 fw=vec3(0.);for(int i=0;i<3;i++){if(uFl[i].w<=0.)continue;vec3 fl=uFl[i].xyz-vW;float fd=dot(fl,fl);vec3 fn_=fl/sqrt(fd+.001);float at=uFl[i].w/(.5+fd*.9);fw+=vec3(1.,.40,.09)*at;c+=vec3(1.,.40,.09)*at*(b*(max(dot(n,fn_),0.)*2.4+.25)+sc*pow(max(dot(n,normalize(vd+fn_)),0.),22.)*gl*1.2);}float sn=dot(n,uSL);if(sn>0.)c+=(b*sn*1.9+sc*pow(max(dot(n,normalize(vd+uSL)),0.),24.)*gl*.8)*uSC*sunin(vW+n*.012);c*=sc_;if(vM.z>2.5)c+=vC*(vM.z>3.5?0.:1.);else if(vM.z>1.5)c+=RD*vL.y*7.;else if(vM.z>.5)c+=WH*vL.x*6.;float fg=smo(vW,cameraPosition,uT);if(fg>.003){vec3 sm=(WH*(.05+vL.x*.16)+RD*vL.y*.10+uSk*.30)*mix(.34,1.05,uSg)*(.75+.5*vn(vW.zy*1.7+uT*.1))+min(fw,vec3(1.4))*.16;c=mix(c,sm,fg);}gl_FragColor=vec4(c,1.);}`;
 const INMAT = new T.ShaderMaterial({ uniforms: IU, vertexShader: INMAT_V, fragmentShader: INMAT_F, side: T.DoubleSide });
