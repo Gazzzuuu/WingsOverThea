@@ -19,7 +19,7 @@ const HULKS = {
     if (n && rnd() < dt * .05 * n) { const e = O[rnd(n) | 0], q = this.pt(s, ENGX[e] * 1.1, 0, .5); this.chunk(q.x, q.y, q.z, v, 1 + (rnd(2) | 0), s.hp < 25 && rnd() < .3 ? 1 : 0); }
     if (NET.cl || s.tough !== undefined || GAME.S && GAME.S.guard) return;
     // the fire wins, or it goes out and she limps home
-    if (s.hp < 30) { if (s.fate === undefined) s.fate = rnd() < .3 ? 1 : 0; if (s.fate) { s.hp = Math.min(31, s.hp + dt * .25); return; } s.hp -= dt * .75; if (s.hp < 11) { s.bt = (s.bt ?? .5) - dt; if (s.bt < 0 && (s.cn || 0) < 7) { s.bt = rnd(.9, 2.2); if (!s.cn) once('bail', 25, () => CREW.say(pick(['rear', 'port', 'star']), `They’re jumping! ${s.n} is finished. Count the chutes.`, 1)); this.bail(s, v.x, v.z); } } if (s.hp <= 0) this.drop(s); }
+    if (s.hp < 30) { if (s.fate === undefined) s.fate = rnd() < .45 ? 1 : 0; if (s.fate) { s.hp = Math.min(31, s.hp + dt * .25); return; } s.hp -= dt * .75; if (s.hp < 11) { s.bt = (s.bt ?? .5) - dt; if (s.bt < 0 && (s.cn || 0) < 7) { s.bt = rnd(.9, 2.2); if (!s.cn) once('bail', 25, () => CREW.say(pick(['rear', 'port', 'star']), `They’re jumping! ${s.n} is finished. Count the chutes.`, 1)); this.bail(s, v.x, v.z); } } if (s.hp <= 0) this.drop(s); }
     else s.fate = undefined;
   },
   // she lets go. k: hit hard by us, so there is nobody left at the controls

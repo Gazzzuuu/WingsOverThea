@@ -18,7 +18,7 @@ const FLOW = {
   into(f) {
     const G = GAME, t = f.land(); this.same = LAND.th && t.id === LAND.th.id ? 1 : 0; Object.assign(G, { goals: [], on: {}, ats: [], whens: [], eachs: [], poi: null, tc: 1, ord: 0, run: 0, won: 0, fl: f }); if (!this.same) G.track = null; PHASE.reset(); RICH.reset(); SC.clear(); for (const q of AIR.fs) if (q.hostile) q.set('leave'); AIR.shells = []; AIR.hot = false; BOARD.reset(); EV.reset(); DUEL.reset(); DIR.reset(); CALM.reset(); DOWN.cd = 40;
     // the clock of the mission starts again, so everything that remembers a time forgets it
-    const d = G.t; G.t = 0; for (const k in SAYQ) delete SAYQ[k]; Object.assign(AC, { hT: -99, wT: 0, slT: 0, stw: 0, wps: null, route: null, q: 0, way: 0, man: 0, doorT: 0, cable: 0 }); Object.assign(PL, { hotT: 0, call: 0, gr: 0, warm: 0 }); AIR.rmU = AIR.rmF = AIR.nmT = 0; SLOW.next = (SEA.real || 0) + 25; for (const c of CREW.men) { c.ft = -9; c.wkT = 0; c.warm = c.warm ? Math.max(0, c.warm - d) : 0; } NAV.reset(); FOC.f = null;
+    const d = G.t; G.t = 0; FILM.reset(); for (const k in SAYQ) delete SAYQ[k]; Object.assign(AC, { hT: -99, wT: 0, slT: 0, stw: 0, wps: null, route: null, q: 0, way: 0, man: 0, doorT: 0, cable: 0 }); Object.assign(PL, { hotT: 0, call: 0, gr: 0, warm: 0 }); AIR.rmU = AIR.rmF = AIR.nmT = 0; SLOW.next = (SEA.real || 0) + 25; for (const c of CREW.men) { c.ft = -9; c.wkT = 0; c.warm = c.warm ? Math.max(0, c.warm - d) : 0; } NAV.reset(); FOC.f = null;
     if (!this.same) { WING.clear(); AIR.clear(); LAND.use(t, OUT); SKY.set(f.sky); SEA.set(f.sea ?? .35, rnd(TAU)); FX.clear(); }
     this.on = 1; try { f.run(G.api()); } finally { this.on = 0; }
   },
