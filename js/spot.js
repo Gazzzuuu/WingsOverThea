@@ -28,7 +28,7 @@ const SPOT = {
       if (!f.hostile || f.hp <= 0 || !(f.sp > GAME.t) || f.peace) continue; const c = V(f.x, f.y, f.z).applyMatrix4(CAM.matrixWorldInverse); if (c.z > -6) continue; let k = clamp((f.sp - GAME.t) / .8) * clamp((far - f.d) / 500) * clamp((f.d - 40) / 90); if (gun) k *= .85; if (k <= .02) continue;
       const q = c.applyMatrix4(CAM.projectionMatrix), x = W / 2 * (1 + q.x), r = 5.2 * H / (2 * Math.tan(CAM.fov * DEG / 2)) / Math.max(20, f.d), y = H / 2 * (1 - q.y), nr = r > 26 * u; if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue; const col = f.ace ? '#ff8a6a' : f.o.kind ? '#f3b61f' : '#f4f0e1';
       if (!nr) this.glyph(g, f, x, y, k * .82, col, u); g.globalAlpha = k * .9; const ty = y + Math.max(30 * u, r * .8 + 14 * u);
-      const nm = f.ace || f.d > 2400 ? '' : this.KIND[f.o.kind]; HUD.txt(g, `${Math.round(f.d * 1.094 / 50) * 50} yd`, x, ty, `700 ${14 * u}px "Barlow Semi Condensed",sans-serif`, 'center', col); if (nm) HUD.txt(g, nm, x, ty + 14 * u, `600 ${12.5 * u}px "Barlow Semi Condensed",sans-serif`, 'center', col); g.globalAlpha = 1;
+      const nm = f.ace || f.d > 2400 ? '' : this.KIND[f.o.kind]; HUD.txt(g, `${Math.round(f.d * 1.094 / 50) * 50} yd`, x, ty, `700 ${14 * u}px "Archivo Narrow",sans-serif`, 'center', col); if (nm) HUD.txt(g, nm, x, ty + 14 * u, `600 ${12.5 * u}px "Archivo Narrow",sans-serif`, 'center', col); g.globalAlpha = 1;
     }
   }
 };
