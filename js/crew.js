@@ -39,7 +39,7 @@ const CREW = {
   on(st) { return this.men.find((c, i) => i && c.at === st && !c.job && !c.hum && this.able(c)); }, // whoever is really working a station
   front() { return !!this.on('co') || !!this.on('pilot') || NET.george(); }, flown() { return GAME.S && GAME.S.george || NET.on && NET.m && NET.m.alone || NET.george() || PL.st === 'pilot' || NET.at('pilot') || !!this.on('co') || !!this.on('pilot'); },
   // somebody says something: the right man if he can, otherwise the nearest who can
-  say(h, t, u = 0) { let c = this.by(h); if (!c || !c.i || c.hum || !this.able(c)) c = this.men.slice(1).filter(q => this.able(q) && !q.hum).sort((a, b) => Math.abs(a.z - STN[h].z) - Math.abs(b.z - STN[h].z))[0]; if (c) SAY(STN[c.home].n, t, u); return c; },
+  say(h, t, u = 0) { let c = this.by(h); if (!c || !c.i || c.hum || !this.able(c)) c = this.men.slice(1).filter(q => this.able(q) && !q.hum).sort((a, b) => Math.abs(a.z - (STN[h] || STN.co).z) - Math.abs(b.z - (STN[h] || STN.co).z))[0]; if (c) SAY(STN[c.home].n, t, u); return c; },
   hands() { return this.men.slice(1).filter(c => this.able(c)).length; },
 
   // ---- what is wrong, right now ----
