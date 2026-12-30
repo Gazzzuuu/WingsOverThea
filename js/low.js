@@ -16,7 +16,7 @@ const LOW = {
   },
   // the co-pilot follows the line. Take the wheel and it is up to you
   ride(g, S, R, o = {}) {
-    S.R = R; S.s = o.s || 0; S.off = [0, 0]; S.bk = 0; for (const k in CREW.am) CREW.am[k] = Math.round(CREW.am[k] * (k === 'rear' ? 1.3 : 2)); const p = R.at(S.s), v0 = o.v || 66; Object.assign(AC, { x: p.x, y: p.y, z: p.z, h: p.h, v: v0, gam: 0, r: 0, vy: 0 }); AC.hold(); AC.ap.m = 'form'; AC.sync(); let hr = 0, bn = 0; const ms = (o.marks || []).slice().sort((a, b) => a[0] - b[0]);
+    S.R = R; S.s = (GAME.fl.cp && GAME.fl.cp.low ? GAME.fl.cp.s : 0) || o.s || 0; S.off = [0, 0]; S.bk = 0; for (const k in CREW.am) CREW.am[k] = Math.round(CREW.am[k] * (k === 'rear' ? 1.3 : 2)); const p = R.at(S.s), v0 = o.v || 66; Object.assign(AC, { x: p.x, y: p.y, z: p.z, h: p.h, v: v0, gam: 0, r: 0, vy: 0 }); AC.hold(); AC.ap.m = 'form'; AC.sync(); let hr = 0, bn = 0; const cp0 = STAKE.load(g, S), ms = [...(o.marks || []), ...(o.cps || []).map(q => [q[0], () => STAKE.save(S, q[1])])].filter(q => !cp0 || q[0] > cp0 + 2).sort((a, b) => a[0] - b[0]);
     WING.start({ x: p.x, y: p.y, z: p.z, h: p.h, v: v0 }); WING.slot = [0, 0, 0]; S.fl = o.wing || []; WING.ships.forEach((s, i) => { if (!S.fl[i]) s.st = 'gone'; else { s.tough = .10; } });
     AC.ap.fly = (s, dt) => {
       if (GAME.S !== S) { s.ap.fly = null; return; } const R = S.R, V_ = (S.v || v0) * (s.live() < 2 ? .9 : 1), q = R.at(S.s), a = R.at(S.s + V_ * 1.0), n = V(Math.cos(q.h), 0, Math.sin(q.h)), ex = q.x + n.x * S.off[0] - s.x, ez = q.z + n.z * S.off[0] - s.z, ey = q.y + S.off[1] - s.y + Math.sin(GAME.t * .8) * .7, k = Math.min(.8, 40 / Math.max(1, Math.hypot(ex, ey, ez)));

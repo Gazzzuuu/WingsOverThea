@@ -20,13 +20,13 @@ const FLOW = {
     // the clock of the mission starts again, so everything that remembers a time forgets it
     const d = G.t; G.t = 0; FILM.reset(); for (const k in SAYQ) delete SAYQ[k]; Object.assign(AC, { hT: -99, wT: 0, slT: 0, stw: 0, wps: null, route: null, q: 0, way: 0, man: 0, doorT: 0, cable: 0 }); Object.assign(PL, { hotT: 0, call: 0, gr: 0, warm: 0 }); AIR.rmU = AIR.rmF = AIR.nmT = 0; SLOW.next = (SEA.real || 0) + 25; for (const c of CREW.men) { c.ft = -9; c.wkT = 0; c.warm = c.warm ? Math.max(0, c.warm - d) : 0; } NAV.reset(); FOC.f = null;
     if (!this.same) { WING.clear(); AIR.clear(); LAND.use(t, OUT); SKY.set(f.sky); SEA.set(f.sea ?? .35, rnd(TAU)); FX.clear(); }
-    this.on = 1; try { f.run(G.api()); } finally { this.on = 0; }
+    this.on = 1; STAKE.reset(); LX.reset(); try { f.run(G.api()); } finally { this.on = 0; } STAKE.arm(G.api(), f);
   },
   // a real raid first, and what it is remembered for on the way back from it
   raid(i, id, run, o) {
     const sf = kind => ({ kind, m: null, sea: .35, b: [], run, land: () => FLIGHT('quick', i).land(), ...o, sp: id, whole: WH() ? 1 : 0 }); this.SP[id] = sf;
-    return kind => { const f = FLIGHT(kind, i), r = f.run; f.sky = o.sky; f.ease = o.ease; f.run = g => { r(g); if (NET.on) return; const S = GAME.S, e0 = LAND.th.ec(0); let q = 0;
-      g.each(() => { if (q || GAME.S !== S || !S.home || S.ld || AC.ground || AC.doom || AC.dead || PL.mode !== 'walk' || PL.rope || PL.top || SC.eye && SC.eye.full || EV.a || BOARD.live() || S.drop > 1 && GAME.t - S.drop < 14 || AC.x > e0 + o.lim) return; q = 1; const go = () => { const n = sf(kind); Object.assign(n, { st: f.st, t: f.t, date: f.date, i: f.i }); if (!o.group) WING.clear(); this.into(n); }; PHASE.clear(); if (o.group) go(); else { this.cloud(go, 'Cloud ahead, and a lot of it. Stay close to the others.'); g.at(6, () => CREW.say('rear', 'I can’t see the group any more.')); } }); }; return f; };
+    return kind => { const f = FLIGHT(kind, i), r = f.run; f.sky = o.sky; f.ease = o.ease; f.run = g => { r(g); if (NET.on) return; const S = GAME.S, e0 = LAND.th.ec(0); let q = 0; f.pend = { x: e0 + o.lim + 300 };
+      g.each(() => { if (q || GAME.S !== S || !S.home || S.ld || AC.ground || AC.doom || AC.dead || PL.mode !== 'walk' || PL.rope || PL.top || SC.eye && SC.eye.full || EV.a || BOARD.live() || S.drop > 1 && GAME.t - S.drop < 14 || AC.x > e0 + o.lim) return; q = 1; f.pend = null; const go = () => { const n = sf(kind); Object.assign(n, { st: f.st, t: f.t, date: f.date, i: f.i }); if (!o.group) WING.clear(); this.into(n); }; PHASE.clear(); if (o.group) go(); else { this.cloud(go, 'Cloud ahead, and a lot of it. Stay close to the others.'); g.at(6, () => CREW.say('rear', 'I can’t see the group any more.')); } }); }; return f; };
   }
 };
 const WHOLE = {
