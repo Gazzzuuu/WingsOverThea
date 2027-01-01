@@ -1,14 +1,25 @@
 // Twenty-Five - whoever is running this war: lets you breathe, then doesn't. Hits softer when you are nearly done for.
 'use strict';
+// how much harder the war gets as you go through it. Flying alone on Regular or Rough only: Milk run and flights with friends stay kind
+const TUFF = {
+  get on() { const F = GAME.fl || {}; return !NET.on && OPT.hard >= .9 && !(F.st !== undefined && (STORY.L[F.st] || {}).id === 'whale'); }, // the whale was hard enough already
+  p() { const F = GAME.fl || {}; if (!this.on) return 0; if (RUN.on && RUN.r) return clamp(RUN.r.n / 18); return F.st !== undefined ? clamp((F.st - 1) / 22) : F.m ? clamp(F.m.f) : .5; },
+  early() { const F = GAME.fl || {}; return F.st !== undefined && F.st < 2; },
+  hit() { const e = GAME.fl && GAME.fl.ease || 1; return this.on && !this.early() ? lerp(e, 1, .35 + .35 * this.p()) * lerp(1.35, 1.85, this.p()) : e; },
+  band(h) { return this.on && !this.early() ? h > 70 ? 1.2 : h > 45 ? 1.08 : h > 25 ? .86 : .64 : h > 70 ? 1.1 : h > 45 ? .9 : h > 25 ? .62 : .4; },
+  aim() { return this.on ? 1 + .25 * this.p() : 1; },       // theirs
+  crew() { return this.on && !this.early() ? .195 : .265; }, // what one round from our own gunners is worth. You are the best shot on board
+  wait() { return this.on && !this.early() ? 30 : 18; }
+};
 const DIR = {
   rest: 0, fight: 0, n: 0, g: null, last: '', reset() { Object.assign(this, { rest: 0, fight: 0, n: 0, g: null, last: '', ab: 0, abv: null, gr: 0 }); },
   hu() { return NET.on ? NET.humans().length + 1 : 1; },
   // what a hit is worth just now
-  k() { const h = AC.hull, F = GAME.fl || {}, m = CALM.first() ? .5 : NET.on ? .85 : F.st === 0 ? .7 : F.m && F.m.f > .85 ? 1.35 : 1; return m * (h > 70 ? 1.1 : h > 45 ? .9 : h > 25 ? .62 : .4) * (this.gr > 0 ? .45 : 1); },
+  k() { const h = AC.hull, F = GAME.fl || {}, m = CALM.first() ? .5 : NET.on ? .85 : F.st === 0 ? .7 : F.m && F.m.f > .85 ? 1.35 : 1; return m * TUFF.band(h) * (this.gr > 0 ? .45 : 1); },
   tick(dt) {
     if (NET.cl) return; const S = GAME.S; this.gr = Math.max(0, this.gr - dt); if (!S || S.cus || AC.ground || AC.doom || AC.dead || GAME.sleep) return; this.group(); this.over(dt); const L = AIR.fs.filter(f => f.hostile && f.hp > 0 && !f.peace && f.d < 1700); if (S.ph < 3 || S.ld || !OPT.cut) return;
     if (this.rest > 0) { this.rest -= dt; S.tw = Math.max(S.tw, .5); if (this.rest <= 0) { this.fight = 0; if (!(S.ph === 5 && !S.drop && (S.D ?? 9e9) < 2600) && !S.gof) { if (!CALM.free(4)) { this.rest = 3; return; } S.tw = 14; if (this.n > 0 && !MINES.done && rnd() < .55 && AC.agl() > 500 && MINES.start()) return; this.big(); } } return; }
-    if (CALM.first()) { if (S.tw > 0) S.tw += dt * .35; } else if (AC.hull > 72 && S.tw > 0) S.tw -= dt * .6; this.rack(dt); if (L.length) this.fight += dt; if (this.fight > (this.n ? 62 : 48) + (this.end || 0) && !EV.a && !BOARD.live() && !(S.ph === 5 && !S.drop) && !S.gof) { this.end = rnd(14); this.fight = 0; const f_ = GAME.fl.m ? clamp(GAME.fl.m.f) : .5; this.rest = CALM.first() ? 32 : AC.hull < 50 ? 24 : lerp(18, 11, f_); for (const f of AIR.fs) if (f.hostile && f.hp > 0 && !f.force && !f.ram) { f.passes = 9; if (f.t < 0 || f.d > 1500) f.set('leave'); } CREW.say('top', pick(['They’re pulling back. Reload, and repair what you can. They’ll attack again.', 'They’re breaking off! They’re only forming up again. Get ready!']), 1); HUD.news('Short break', AC.hull < 60 || CREW.men.some(c => c.i && c.hurt && !c.ban && !c.dead) ? 'Patch holes and help the wounded. The fighters will attack again soon' : 'Reload and choose a gun. The fighters are getting ready to attack again', 0); }
+    if (CALM.first()) { if (S.tw > 0) S.tw += dt * .35; } else if (AC.hull > 72 && S.tw > 0) S.tw -= dt * .6; this.rack(dt); if (L.length) this.fight += dt; if (this.fight > (this.n ? 62 : 48) + (this.end || 0) && !EV.a && !BOARD.live() && !(S.ph === 5 && !S.drop) && !S.gof) { this.end = rnd(14); this.fight = 0; const f_ = GAME.fl.m ? clamp(GAME.fl.m.f) : .5; this.rest = CALM.first() ? 32 : AC.hull < 50 ? 24 : lerp(18, 11, f_) * (TUFF.on ? .8 : 1); for (const f of AIR.fs) if (f.hostile && f.hp > 0 && !f.force && !f.ram) { f.passes = 9; if (f.t < 0 || f.d > 1500) f.set('leave'); } CREW.say('top', pick(['They’re pulling back. Reload, and repair what you can. They’ll attack again.', 'They’re breaking off! They’re only forming up again. Get ready!']), 1); HUD.news('Short break', AC.hull < 60 || CREW.men.some(c => c.i && c.hurt && !c.ban && !c.dead) ? 'Patch holes and help the wounded. The fighters will attack again soon' : 'Reload and choose a gun. The fighters are getting ready to attack again', 0); }
   },
   // ---- all of them at once, and you are told where ----
   B: {

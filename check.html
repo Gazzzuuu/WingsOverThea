@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connection check, Wings Over Thea</title>
 <style>body{background:#11130c;color:#f4f0e1;font:18px/1.5 system-ui,sans-serif;max-width:640px;margin:8vh auto;padding:0 20px}h1{font-size:30px;margin:0 0 6px}p{color:#c9c5b2}li{list-style:none;padding:12px 14px;margin:8px 0;background:#1d2017;border-left:5px solid #777}ul{padding:0}li.ok{border-color:#8fe08a}li.no{border-color:#ff5a3c}#sum{font-weight:700;color:#f3b61f}a{color:#f3b61f}</style></head><body>
 <h1>Connection check</h1><p>Shows whether this computer can play Wings Over Thea with others. Open it on both computers.</p><ul id="l"></ul><p id="sum">Checking, about 10 seconds…</p><p><a href="./">Back to the game</a></p>
-<script src="js/relay.js?v=2027-01-01-2250"></script><script>
+<script src="js/relay.js?v=2027-01-01-2314"></script><script>
 'use strict';
 const L = document.getElementById('l'), row = t => { const e = document.createElement('li'); e.textContent = t + ': checking…'; L.append(e); return (ok, s) => { e.className = ok ? 'ok' : 'no'; e.textContent = t + ': ' + s; }; }, me = Math.random().toString(36).slice(2, 12), done = {}; let relays = 0;
 MQ.URLS().forEach((u, i) => { const r = row('Relay ' + (i + 1)), t0 = performance.now(); let sent = 0; const l = MQ.line(u, 'wot/check/' + me, m => { if (m.k !== me) return; relays++; done[i] = 1; r(1, `works, ${Math.round(performance.now() - sent)} ms there and back`); l.close(); }, q => { sent = performance.now(); q.pub('wot/check/' + me, JSON.stringify({ k: me })); }); setTimeout(() => { if (!done[i]) { r(0, 'no answer'); l.close(); } }, 9500); });
