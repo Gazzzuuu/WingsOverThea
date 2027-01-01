@@ -4,7 +4,7 @@ const NAV = {
   plan: null, i: 0, u: 0, log: [], idle: 0, reset() { this.plan = null; this.i = this.u = this.idle = 0; this.log = []; },
   mine() { return PL.st === 'pilot' || NET.at('pilot') || AC.way || AC.man > GAME.t || PL.lk || AC.ap.ret || AC.ap.m === 'cork'; },
   // somebody has the wheel, and nobody else touches it. Only films are excused
-  hands() { return PL.st === 'pilot' && PL.mode === 'walk' && !NET.cl && !(SC.eye && SC.eye.full) && !GAME.sleep; },
+  hands() { return PL.st === 'pilot' && PL.mode === 'walk' && !LAPSE.on && !NET.cl && !(SC.eye && SC.eye.full) && !GAME.sleep; },
   // the same, but also true when it is somebody on another page who has it
   flies() { return this.hands() || !!NET.on && !!NET.host && !!NET.at('pilot') && !(SC.eye && SC.eye.full) && !GAME.sleep; },
   jump() { this.plan = null; this.idle = 0; this.log = []; AC.way = 0; const T_ = GAME.track; if (!T_ || !T_.length) return; let b = 1e18, i0 = this.i; for (let k = i0; k < T_.length - 1; k++) { const a = T_[k], c = T_[k + 1], dx = c[0] - a[0], dz = c[1] - a[1], u = clamp(((AC.x - a[0]) * dx + (AC.z - a[1]) * dz) / (dx * dx + dz * dz || 1)), d = Math.hypot(a[0] + dx * u - AC.x, a[1] + dz * u - AC.z); if (d < b - 60) { b = d; this.i = k; this.u = u; } } },

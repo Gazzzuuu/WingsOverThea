@@ -12,7 +12,7 @@ const LAMPE = {
   tick() { for (const [k, i] of this.L) { const [n, , on] = this.of(i), c = on ? this.C[n] : this.C.off, a = k.geometry.attributes, q = c.join(); if (k.lc === q) continue; k.lc = q; const A = a.color; if (!A) continue; for (let v = 0; v < A.count; v++) A.setXYZ(v, c[0], c[1], c[2]); A.needsUpdate = true; } },
   // the same four lamps on the glass, while you are the one starting her
   draw(g, u, W, H) {
-    if (PL.st !== 'pilot' || AC.dead || CHART.on) return; const busy = AC.eng.some(e => !e.wreck && (!e.on || e.st > 0 || e.fire > 0)); this.sh = busy ? (SEA.real || 0) + 2.5 : this.sh || 0; if ((SEA.real || 0) > this.sh) return; const y = H * .33, dx = 74 * u;
+    if (PL.st !== 'pilot' || !AC.ground || AC.dead || CHART.on) return; const busy = AC.eng.some(e => !e.wreck && (!e.on || e.st > 0 || e.fire > 0)); this.sh = busy ? (SEA.real || 0) + 2.5 : this.sh || 0; if ((SEA.real || 0) > this.sh) return; const y = H * .33, dx = 74 * u;
     for (let i = 0; i < 4; i++) { const x = W / 2 + (i - 1.5) * dx, [n, t, on] = this.of(i), k = this.k(i); g.fillStyle = 'rgba(16,17,12,.78)'; g.beginPath(); g.arc(x, y, 17 * u, 0, TAU); g.fill(); g.fillStyle = on ? this.X[n] : this.X.off; g.beginPath(); g.arc(x, y, 11 * u, 0, TAU); g.fill(); if (AC.eng[i].st > 0) { g.strokeStyle = this.X.amb; g.lineWidth = 3 * u; g.beginPath(); g.arc(x, y, 17 * u, -PI / 2, -PI / 2 + TAU * k); g.stroke(); } HUD.txt(g, String(i + 1), x, y - 24 * u, `600 ${19 * u}px "Archivo Narrow",sans-serif`); HUD.txt(g, t, x, y + 36 * u, `600 ${14 * u}px "Archivo Narrow",sans-serif`, 'center', n === 'red' ? '#ff8a6a' : '#cfc8b2'); }
   }
 };

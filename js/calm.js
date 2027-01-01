@@ -7,7 +7,7 @@ const CALM = {
   // flying together: the same one-thing-at-a-time as alone, two at once only when there are four of you
   first() { const F = GAME.fl || {}; return !!NET.on && (F.st === 0 || !!F.m && F.m.i < 2); }, cap() { return NET.on && DIR.hu() > 3 && !this.first() ? 2 : 1; },
   gap(s) { return s * (this.first() ? 1.8 : 1) * (OPT.hard < .9 ? 1.5 : OPT.hard > 1.2 ? .6 : 1); },
-  free(s = 8) { if (CHAOS.on) return true; return this.n() < this.cap() && GAME.t - this.l > this.gap(s); },
+  free(s = 8) { if (CHAOS.on) return true; if (LAPSE.on) return false; return this.n() < this.cap() && GAME.t - this.l > this.gap(s); },
   // things that are broken and still waiting for somebody. The more there are, the less likely the next hit breaks another
   soft() { if (CHAOS.on) return .5; let k = AC.fire ? 1 : 0; for (const e of AC.eng) if (e.fire > 0) k++; for (const c of CREW.cut) if (c) k++; if (AC.leak > .5 || AC.holes.some(h => h.tank)) k++; const m = OPT.hard > 1.2 || this.cap() > 1 ? 3 : 2; return k >= m ? .08 : k ? .55 : 1; },
   tick() { const n = this.n(); if (n !== this.c) { this.c = n; this.l = GAME.t; } },
