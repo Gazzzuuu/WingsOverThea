@@ -14,3 +14,5 @@ skid               original "CarStartSkidCrash.wav" by musicmasta1, edited by Wu
 Models: js/fightdata.js holds the outsides of five aircraft from the FlightGear project (github.com/FGMEMBERS), all GNU GPL v2 or later:
 Focke-Wulf Fw 190 A-8, Messerschmitt Bf 109 G-14, Junkers Ju 88 A-4 and Messerschmitt Me 163, by Detlef Faber; and Messerschmitt Me 262
 by Emmanuel Baranger, Michel Koehne and Laurent Hayvel. New paint. The scripts are in fighters-bake.txt and sounds-bake.txt.
+js/allydata.js holds two more from the same project, GNU GPL v2 or later: North American P-51D by Jim Wilson, Hal V. Engel and others
+(github.com/FGMEMBERS/p51d), repainted, and Lockheed P-38 by Emmanuel Baranger (github.com/FGMEMBERS/Lockheed-P38). Script: friends-bake.txt.

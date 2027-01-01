@@ -23,7 +23,7 @@ const FRONTS = {
     E.uSunC.value.set(...m.sunC); E.uZen.value.set(...m.zen); E.uHor.value.set(...m.hor); E.uGlow.value.set(...m.glow); E.uAur.value = m.aur; E.uCloud.value = m.cloud; E.uHc.value.x = Math.min(1, this.hc[0] * P.cir); E.uHc.value.y = Math.min(1, this.hc[1] * P.cir); if (POST.u && m.gr) POST.u.gr.value.w = m.gr[3];
     if (!VEIL.b) { E.uFog.value = m.fog + LX.fgv; const z = b.cl[2] + P.cov * K; CLOUD.u.uCl.value.z = z; E.uCS.value.z = z; }
     // under four thousand feet or so of cold it is rain; higher than that it is snow
-    const hi = smooth(2600, 3500, AC.y), w = clamp(P.wet) * K; this.wet = w * (1 - hi); this.snow = w * hi; this.uB.value.set(P.halo * clamp(sn) * (1 - g), P.bow * w * 3.2 * clamp(sn - .3)); IN.uWet.value = Math.max(this.wet, this.snow * .35);
+    const hi = smooth(2600, 3500, AC.y), w = clamp(P.wet) * K; this.wet = w * (1 - hi); this.snow = w * hi; this.uB.value.set(0, P.bow * w * .9 * clamp(sn - .3)); IN.uWet.value = Math.max(this.wet, this.snow * .35);
     if (P.gust > .05 && !AC.ground && !NET.cl && !AC.dead && !AC.doom) { const t = SEA.real, a = P.gust * K * (NAV.flies() ? .6 : 1); AC.r += (vnoise(t * .55, 3.1) - .5) * a * .16 * dt; AC.p += (vnoise(t * .43, 8.7) - .5) * a * .05 * dt; AC.y += (vnoise(t * .37, 5.3) - .5) * a * 6 * dt; } if (this.snow > .4 && !AC.ground && !NET.cl) AC.ice = clamp(AC.ice + dt * .0022);
     this.fall(dt, w, hi);
   },

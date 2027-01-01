@@ -31,7 +31,7 @@ const NAV = {
 // flying by hand. You put a mark where you want to go; the wheel, the bank and the levelling-out follow from that
 const HELM = {
   h: 0, p: 0, t: -9, lh: 0, lt: -9, own: 1, ox: 0, oy: 0,
-  reset() { this.h = this.lh = AC.h; this.p = clamp(AC.gam, -.3, .25); this.ox = this.oy = 0; },
+  reset() { this.h = this.lh = AC.h; this.p = clamp(AC.gam, -1.05, .5); this.ox = this.oy = 0; },
   // where it is, compared with where we are going
   ex() { return wrap(this.h - AC.h); }, ey() { return this.p - AC.gam; },
   step(dt, dx, dy) {
@@ -40,7 +40,7 @@ const HELM = {
     const mate = NET.on && NET.at('pilot'); if (mate && NET.cl && now - this.t > 3) { this.reset(); AC.yx = AC.yy = 0; return; }
     if (!OPT.yoke) {
       if (AC.ground) { this.h = AC.h; this.p = clamp(this.p - dy, 0, .2); AC.yx = 0; AC.yy = clamp(this.p / .12); }
-      else { const q = 1 - .6 * clamp(Math.abs(this.ex()) / .62); this.h = wrap2(AC.h + clamp(this.ex() + dx * .8 * (Math.sign(dx) === Math.sign(this.ex()) ? q : 1) + tr * dt * .75, -.62, .62)); this.p = clamp(this.p - dy * .7, -.42, .34); if (tr) this.h = wrap2(AC.h + clamp(this.ex(), -.40, .40)); AC.yx = clamp(this.ex() * 4.2, -.95, .95) / 1.05; const top = clamp((AC.v - 47) / 22) * .34, p = Math.min(this.p, top); AC.yy = clamp((p + (p - AC.gam) * .5) / .42, -1, 1); }
+      else { const q = 1 - .6 * clamp(Math.abs(this.ex()) / .62); this.h = wrap2(AC.h + clamp(this.ex() + dx * .8 * (Math.sign(dx) === Math.sign(this.ex()) ? q : 1), -.72, .72)); this.p = clamp(this.p - dy * .8, -1.05, .52); if (tr) this.h = wrap2(this.h + (AC.rud || 0) * .17 * dt); AC.yx = clamp(this.ex() * 4.2, -.95, .95) / 1.05; const top = clamp((AC.v - 47) / 22) * .52, p = Math.min(this.p, top); AC.yy = clamp((p + (p - AC.gam) * .5) / .42, -2.7, 1.4); }
     } else { AC.yx = clamp(AC.yx + dx * 1.15 + tr * dt * .9, -1, 1); AC.yy = clamp(AC.yy + dy * 1.25, -1, 1); if (!dx && !tr) AC.yx = damp(AC.yx, 0, Math.abs(AC.yx) < .12 ? 2 : .12, dt); if (!dy && Math.abs(AC.yy) < .06) AC.yy = damp(AC.yy, 0, 2, dt); }
     const k = OPT.yoke || AC.ground ? 0 : 1; this.ox = damp(this.ox, k * clamp(this.ex(), -.62, .62) * .42, 5, dt); this.oy = damp(this.oy, k * clamp(this.ey(), -.4, .4) * .35, 5, dt);
   },
@@ -48,8 +48,8 @@ const HELM = {
   both(q) { const now = SEA.real || 0, on = Math.abs(q.yx) + Math.abs(q.yy) > .03; if (on && now - this.t > 1) { this.own = 0; this.reset(); return q; } if (!this.own) { this.own = 1; if (now - this.t > 1) this.reset(); } return null; },
   level() { this.t = SEA.real || 0; this.h = AC.h; this.p = 0; AC.yx = AC.yy = 0; AU.click(); },
   draw(g, u) {
-    if (OPT.yoke) return; const c = Math.cos(this.p) * 60, P = CAM.position, q = HUD.pt(P.x + Math.sin(this.h) * c, P.y + Math.sin(this.p) * 60, P.z - Math.cos(this.h) * c), v = AC.vel(), p = AC.ground ? null : HUD.pt(P.x + v.x * 40, P.y + v.y * 40, P.z + v.z * 40); if (!q) return; const r = 15 * u;
+    if (OPT.yoke) return; const far_ = Math.abs(this.ex()) + Math.abs(this.ey()), f0 = this.fa = damp(this.fa ?? 1, clamp((far_ - .035) / .07) || ((SEA.real || 0) - this.t < .8 ? .55 : 0), 5, .016); if (f0 < .02) return; g.save(); g.globalAlpha = f0; const c = Math.cos(this.p) * 60, P = CAM.position, q = HUD.pt(P.x + Math.sin(this.h) * c, P.y + Math.sin(this.p) * 60, P.z - Math.cos(this.h) * c), v = AC.vel(), p = AC.ground ? null : HUD.pt(P.x + v.x * 40, P.y + v.y * 40, P.z + v.z * 40); if (!q) { g.restore(); return; } const r = 15 * u;
     if (p) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d > r + 14) { const a = (q[0] - p[0]) / d, b = (q[1] - p[1]) / d; g.save(); g.setLineDash([3 * u, 6 * u]); g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,216,115,.5)'; g.beginPath(); g.moveTo(p[0] + a * 10, p[1] + b * 10); g.lineTo(q[0] - a * r, q[1] - b * r); g.stroke(); g.restore(); } }
-    for (const [k, w] of [['rgba(0,0,0,.5)', 4.4], ['#ffd873', 2.2]]) { g.strokeStyle = k; g.lineWidth = w * Math.max(1, u); g.beginPath(); g.arc(q[0], q[1], r, 0, TAU); g.stroke(); } g.fillStyle = '#ffd873'; g.beginPath(); g.arc(q[0], q[1], 2 * Math.max(1, u), 0, TAU); g.fill();
+    for (const [k, w] of [['rgba(0,0,0,.5)', 4.4], ['#ffd873', 2.2]]) { g.strokeStyle = k; g.lineWidth = w * Math.max(1, u); g.beginPath(); g.arc(q[0], q[1], r, 0, TAU); g.stroke(); } g.fillStyle = '#ffd873'; g.beginPath(); g.arc(q[0], q[1], 2 * Math.max(1, u), 0, TAU); g.fill(); g.restore();
   }
 };
