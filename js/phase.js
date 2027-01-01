@@ -3,7 +3,7 @@
 const PHASE = {
   cur: null, tm: null, q: 0, reset() { this.cur = null; this.tm = null; this.q = 0; this.shown = 0; const e = $('#phase'); if (e) e.hidden = true; },
   // id, what is behind you, what comes next, how to get there
-  MIN: { go: 50, sea: 35, coast: 55, run: 40, home: 95 }, offer(id, done, next, go) { if (this.cur && this.cur.id === id) return; this.cur = { id, done, next, go, t: 0 }; }, clear(id) { if (this.cur && (!id || this.cur.id === id)) this.cur = null; },
+  MIN: { go: 50, sea: 35, coast: 55, run: 40, home: 95, round: 12, again: 8 }, offer(id, done, next, go) { if (this.cur && this.cur.id === id) return; this.cur = { id, done, next, go, t: 0 }; }, clear(id) { if (this.cur && (!id || this.cur.id === id)) this.cur = null; },
   can() { return !!this.cur && !NET.cl && !this.tm && !SKIP.on && GAME.state === 'play' && PL.mode === 'walk' && !PL.rope && !PL.top && !PL.out && PL.busy <= 0 && !GAME.sleep && !AC.ground && !AC.doom && !AC.dead && !EV.a && !BOARD.live() && !(SC.eye && SC.eye.full) && !AIR.fs.some(f => f.hostile && f.hp > 0 && f.d < 5000); },
   take() { const c = this.cur; if (!this.can()) return 0; this.cur = null; GAME.tc = 1; AU.click(); if (CHART.on) CHART.toggle(0); SKIP.go(c.done, c.next, this.MIN[c.id] || 45, () => { c.go(); NAV.jump(); }); return 1; },
   tick(dt) {

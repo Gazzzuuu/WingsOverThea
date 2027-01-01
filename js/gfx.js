@@ -191,7 +191,7 @@ const raidLand = (id, seed, tg) => { const t = { id, R: 26000, N: 440, c: [[.05,
     // ranges stand well back from the river, and from whatever you came to bomb
     let m = smooth(.50, .66, fbm(x * .00013 + seed * 2.3, z * .00013 + 8.1, 3) + smooth(17000, 34000, i) * .16) * smooth(1800, 6500, i) * smooth(900, 3600, d); m = Math.max(m, nn * smooth(60, 1500, i) * .72, ss * smooth(350, 1700, i) * .34); if (m > 0 && this.tp) m *= smooth(2700, 6400, Math.hypot(x - this.tp[0], z - this.tp[1])); if (m > 0) y += m * (180 + 1500 * ridged(x * .00034 + seed, z * .00034) * (.55 + .6 * fbm(x * .0011, z * .0011 + seed, 3)));
     y = lerp(-11, y, Math.max(smooth(w * .7, w + 240, d), nn, ss)); return lerp(sea, y, smooth(-300, 260, i)); } };
-  const pad = (x, z, h, len, w) => t.pads.push({ x, z, h, len, w, y: Math.max(9, t.h(x, z)) }); pad(-19000, 600, 250 * DEG, 2000, 46); t.pads[0].fl = 400; for (const q of tg || []) pad(...q); return t; };
+  const pad = (x, z, h, len, w) => t.pads.push({ x, z, h, len, w, y: Math.max(9, t.h(x, z)) }); pad(-19000, 600, 250 * DEG, 2000, 46); t.pads[0].fl = 400; for (const q of tg || []) pad(...q); return WORLD.embed(t); };
 const LAND = {
   th: null, h(x, z) { return this.hh(this.th, x, z); }, hh(t, x, z) { let y = t.h(x, z); for (const p of t.pads) { if (p.skip) continue; const s = Math.sin(p.h), c = Math.cos(p.h), dx = x - p.x, dz = z - p.z, a = Math.abs(dx * s - dz * c) - p.len / 2, b = Math.abs(dx * c + dz * s) - p.w / 2, d = Math.max(a, b), e = p.fl || 150; if (d < e + 270) y = lerp(p.y, y, smooth(e, e + 270, d)); } return y; },
   // ground you could hit: sea counts as zero
