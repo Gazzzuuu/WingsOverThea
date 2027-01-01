@@ -44,7 +44,8 @@ class Mesher {
     return this;
   }
   geo(g, col, mat = M.paint, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) { if (g.index) g = g.toNonIndexed(); _m.compose(V(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), V(sx, sy, sz)); return this.raw(g.attributes.position.array, g.attributes.normal.array, col, mat, _m); }
-  box(w, h, d, x, y, z, col, mat, rx, ry, rz) { const s = this.seg, f = v => s > 5 ? 1 : clamp(Math.ceil(v / s), 1, 40); return this.geo(new T.BoxGeometry(w, h, d, f(w), f(h), f(d)), col, mat, x, y, z, rx, ry, rz); }
+  // no two boxes are ever exactly the same size, so two that share a face never fight over it
+  box(w, h, d, x, y, z, col, mat, rx, ry, rz) { const B = .0008 + .0004 * Math.max(w, h, d), E = k => { this.q = ((this.q || 0) + .6180339 * k) % 1; return B * this.q; }; w += E(1); h += E(1); d += E(1.3); const s = this.seg, f = v => s > 5 ? 1 : clamp(Math.ceil(v / s), 1, 40); return this.geo(new T.BoxGeometry(w, h, d, f(w), f(h), f(d)), col, mat, x, y, z, rx, ry, rz); }
   cyl(r1, r2, h, x, y, z, col, mat, rx = 0, ry = 0, rz = 0, n = 12, open = false) { const s = this.seg; return this.geo(new T.CylinderGeometry(r1, r2, h, n, s > 5 ? 1 : clamp(Math.ceil(h / s), 1, 40), open), col, mat, x, y, z, rx, ry, rz); }
   ball(r, x, y, z, col, mat, sx = 1, sy = 1, sz = 1, n = 10) { return this.geo(new T.SphereGeometry(r, n, Math.ceil(n * .7)), col, mat, x, y, z, 0, 0, 0, sx, sy, sz); }
   ring(R, r, x, y, z, col, mat, rx = 0, ry = 0, rz = 0, n = 18, k = 6, arc = TAU) { return this.geo(new T.TorusGeometry(R, r, k, n, arc), col, mat, x, y, z, rx, ry, rz); }

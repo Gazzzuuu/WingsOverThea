@@ -2,7 +2,7 @@
 'use strict';
 // one lamp for each engine: dark, amber and blinking while it turns over, green when it runs, red when it burns
 const LAMPE = {
-  C: { off: [.05, .045, .035], wait: [.55, .30, .03], amb: [4.6, 2.3, .16], grn: [.22, 2.5, .42], sick: [2.6, 1.35, .12], red: [5.4, .34, .08] }, X: { off: '#4a463a', wait: '#8a6a22', amb: '#f0ad1d', grn: '#8fbf6a', sick: '#e2932a', red: '#e8452a' },
+  C: { off: [.05, .045, .035], wait: [.42, .23, .025], amb: [1.9, .95, .07], grn: [.10, .80, .16], sick: [1.2, .62, .06], red: [2.4, .15, .04] }, X: { off: '#4a463a', wait: '#8a6a22', amb: '#f0ad1d', grn: '#8fbf6a', sick: '#e2932a', red: '#e8452a' },
   // what the lamp says, and if it is lit this instant
   of(i) { const e = AC.eng[i], t = SEA.real || 0, w = PHASE.tm && PHASE.tm.e === i; if (e.wreck) return ['off', 'Destroyed', 0]; if (e.fire > 0 || w) return ['red', w ? 'Out of control' : 'On fire', t * 4 % 1 < .6]; if (e.st > 0) return ['amb', 'Starting', t * (3 + 5 * this.k(i)) % 1 < .55]; if (e.on) return e.hp < 45 ? ['sick', 'Running rough', t * 1.4 % 1 < .8] : ['grn', 'Running', 1]; return e.fe ? ['wait', 'Feathered', 1] : e.hp <= 8 ? ['off', 'Broken', 0] : ['wait', 'Stopped', 1]; },
   // how far through starting it is
