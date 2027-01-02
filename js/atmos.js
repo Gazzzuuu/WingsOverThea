@@ -3,7 +3,7 @@
 const ATMOS = {
   M: { dawn: .0062, morning: .0036, haze: .0050, golden: .0024, fog: .0090, night: .0040, cold: .0042, dusk: .0034, red: .0030, overcast: .0016 }, ma: 0, wa: 0, pb: 2, g: 0,
   // how much of a sunbeam you can see: a little always, a lot when somebody has been firing
-  dust() { const c = IU.uSC.value; if (c.x + c.y < .05) return 0; const z = SMK.cell(PL.z); return .36 + 1.2 * (SMK.D[z] || 0) + (AC.ground ? .12 : 0); },
+  dust() { const c = IU.uSC.value; if (c.x + c.y < .05) return 0; if (GUNST[PL.st] || PL.st === 'pilot') return .05; const z = SMK.cell(PL.z); return .36 + 1.2 * (SMK.D[z] || 0) + (AC.ground ? .12 : 0); },
   tick(dt) {
     const U = ENV.uGm.value, P = LAND.th && LAND.th.pads[0], on = P && !P.ice && GAME.state !== 'title', p = CAM.position; let m = 0; if (on) { m = (this.M[SKY.name] || 0) * clamp(1.6 - Math.hypot(p.x - P.x, p.z - P.z) / 5200) * clamp(1.25 - FRONTS.wet * 1.4); U.y = P.y; } this.g = Math.abs(m - this.g) > .003 && GAME.state === 'base' ? m : damp(this.g, m, .7, dt); U.x = this.g < 2e-5 ? 0 : this.g; U.z = 4.2;
     if (GAME.state !== 'play' || PL.mode !== 'walk') return; const inn = !PL.out && !PL.top && !PL.st || PL.st === 'pilot' || PL.st === 'chair';
