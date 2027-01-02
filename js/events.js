@@ -3,7 +3,7 @@
 const RICH = {
   a: null, cd: 30, hd: 55, seen: [], n: 0, reset() { this.end(1); this.cd = rnd(14, 22); this.hd = rnd(26, 40); this.seen = []; this.n = 0; },
   // is this a flight, or a part of one, that has room for it?
-  ok() { const S = GAME.S, F = GAME.fl || {}; return !NET.cl && S && GAME.state === 'play' && (!S.cus || F.nx || F.back) && !S.ld && PL.mode === 'walk' && !AC.ground && !AC.doom && !AC.dead && !CREW.bell && !GAME.sleep && !SKIP.on && !LAPSE.on && !VEIL.to && !(SC.eye && SC.eye.full) && AC.agl() > 220 && !(S.ph === 5 && !S.drop); },
+  ok() { const S = GAME.S, F = GAME.fl || {}; return !NET.cl && S && !FIRST.easy() && GAME.state === 'play' && (!S.cus || F.nx || F.back) && !S.ld && PL.mode === 'walk' && !AC.ground && !AC.doom && !AC.dead && !CREW.bell && !GAME.sleep && !SKIP.on && !LAPSE.on && !VEIL.to && !(SC.eye && SC.eye.full) && AC.agl() > 220 && !(S.ph === 5 && !S.drop); },
   man(...h) { for (const k of h) { const c = CREW.by(k); if (c && c.i && !c.hum && CREW.able(c) && !c.gone) return c; } return null; },
   any(f) { const L = CREW.men.filter(c => c.i && !c.hum && !c.gone && CREW.able(c) && c.at !== 'ball' && c.at !== 'co' && !(c.kd > 0) && (!f || f(c))); return L.length ? pick(L) : null; },
   say(c, t, u) { if (typeof c === 'string') CREW.say(c, t, u); else if (c) SAY(STN[c.home].n, t, u); },

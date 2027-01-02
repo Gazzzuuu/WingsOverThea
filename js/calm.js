@@ -5,11 +5,11 @@ const CALM = {
   // big things that need you, going on this moment
   n() { let k = 0; if (EV.a || BOARD.live()) k++; if (PHASE.tm) k++; if (RICH.a && RICH.E[RICH.a.k].p) k++; if (DIR.g) k++; if (MINES.on) k++; if (CREW.men.some(c => c.i && c.kd > 0)) k++; if (AIR.fs.some(f => f.ram && !f.ram.s && f.hp > 0)) k++; return k; },
   // flying together: the same one-thing-at-a-time as alone, two at once only when there are four of you
-  first() { const F = GAME.fl || {}; return !!NET.on && (F.st === 0 || !!F.m && F.m.i < 2); }, cap() { return NET.on && DIR.hu() > 3 && !this.first() ? 2 : 1; },
+  first() { const F = GAME.fl || {}; return F.st === 0 || !!NET.on && !!F.m && F.m.i < 2; }, cap() { return NET.on && DIR.hu() > 3 && !this.first() ? 2 : 1; },
   gap(s) { return s * (this.first() ? 1.8 : 1) * (OPT.hard < .9 ? 1.5 : OPT.hard > 1.2 ? .6 : 1); },
   free(s = 8) { if (CHAOS.on) return true; if (LAPSE.on) return false; return this.n() < this.cap() && GAME.t - this.l > this.gap(s); },
   // things that are broken and still waiting for somebody. The more there are, the less likely the next hit breaks another
-  soft() { if (CHAOS.on) return .5; let k = AC.fire ? 1 : 0; for (const e of AC.eng) if (e.fire > 0) k++; for (const c of CREW.cut) if (c) k++; if (AC.leak > .5 || AC.holes.some(h => h.tank)) k++; const m = OPT.hard > 1.2 || this.cap() > 1 ? 3 : 2; return k >= m ? .08 : k ? .55 : 1; },
+  soft() { if (CHAOS.on) return .5; if (FIRST.easy()) return .10; let k = AC.fire ? 1 : 0; for (const e of AC.eng) if (e.fire > 0) k++; for (const c of CREW.cut) if (c) k++; if (AC.leak > .5 || AC.holes.some(h => h.tank)) k++; const m = OPT.hard > 1.2 || this.cap() > 1 ? 3 : 2; return k >= m ? .08 : k ? .55 : 1; },
   tick() { const n = this.n(); if (n !== this.c) { this.c = n; this.l = GAME.t; } },
   quiet() { return !CHAOS.on && !this.n() && !AIR.fs.some(f => f.hostile && f.hp > 0 && !f.peace && f.d < 3200); },
   // a kick on top of a kick is worth less and less, and there is a ceiling
