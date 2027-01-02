@@ -90,7 +90,7 @@ const RUNX = {
     if (GAME.state !== 'play' || AC.dead) { this.was = null; return; } const P = c.P, s = Math.sin(P.h), co = Math.cos(P.h), x = (AC.x - P.x) * co + (AC.z - P.z) * s, z = -(AC.x - P.x) * s + (AC.z - P.z) * co, on = Math.abs(x) < P.w / 2 + 1 && Math.abs(z) < P.len / 2 + 2, v = AC.v, g = AC.ground && !AC.belly;
     // tyres meeting concrete
     if (g && this.was === 0 && v > 25) { for (const e of [-1, 1]) { const w = AC.toWorld(e * 3.2, -2.2, 0); for (let i = 0; i < 9; i++) FX.add(w.x + rnd(-.5, .5), P.y + .3, w.z + rnd(-.5, .5), rnd(-2, 2) - s * 0, rnd(.6, 2.2), rnd(-2, 2), rnd(.8, 1.6), 1.1, 3.4, '#b9b5aa', .42); } AU.noise('bandpass', 2300, 1300, .22, .18); } this.was = g ? 1 : 0; if (!g) return;
-    if (D && !this.fl && v > 1.2 && c.home) { this.fl = 1; const [a, b] = FIELD.at(P, -D.hw - 11, -(D.L - 62)); AIR.flare(a, P.y + 4, b, 9, 'G', P.h + 1.2); }
+    if (D && !this.fl && v > 1.2 && c.home) { this.fl = 1; const [a, b] = FIELD.at(P, -D.hw - 11, -(D.L - 62) * (Math.abs(wrap(AC.h - P.h)) > PI / 2 ? -1 : 1)); AIR.flare(a, P.y + 4, b, 9, 'G', P.h + 1.2); }
     if (v < 2) return; const wet = this.u.uWet.value;
     // a joint every twenty feet, closer and closer together
     if (on) { this.jn = (this.jn || 0) + v * dt / 6.1; if (this.jn >= 1) { this.jn %= 1; const k = clamp(v / 45); if (!(this.tt > GAME.t)) { this.tt = GAME.t + .085; AU.noise('lowpass', 150 + k * 90, 55, .055, .05 + .07 * k); } AC.shake = Math.max(AC.shake, .05 + .07 * k); } } else if (v > 6) AC.shake = Math.max(AC.shake, .10 + clamp(v / 50) * .22);

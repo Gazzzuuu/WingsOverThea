@@ -8,6 +8,7 @@ const COMP = [{ n: 'Nose', z0: -8.1, z1: -6.5 }, { n: 'Flight deck', z0: -6.5, z
 const BZ = 3.0; // where the ball turret hangs
 const compAt = z => { for (let i = 0; i < NC; i++) if (z < COMP[i].z1) return i; return NC - 1; };
 const flo = z => z < -6.5 ? FLN : z < -3.5 ? FLC : FL;
+const floh = z => z < -5 ? lerp(FLN, FLC, smooth(-6.95, -6.05, z)) : lerp(FLC, FL, smooth(-3.90, -3.10, z));
 const tab = A => z => { for (let i = 1; i < A.length; i++) if (z <= A[i][0]) { const a = A[i - 1], b = A[i]; return lerp(a[1], b[1], clamp((z - a[0]) / (b[0] - a[0]))); } return A[A.length - 1][1]; };
 const hrx = tab([[-8.1, .86], [-7.4, .99], [-6.5, 1.09], [-5.6, 1.19], [-4, 1.25], [2.5, 1.25], [5.5, 1.2], [7.2, 1.08], [9.4, .84], [11.5, .62], [13.0, .52], [13.9, .46]]); // radius
 const hcx = tab([[-8.1, -.19], [-7.4, -.12], [-6.5, -.06], [-5.6, 0], [6, 0], [9.4, .13], [13.9, .44]]); // height of the centre line

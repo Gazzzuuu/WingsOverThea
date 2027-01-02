@@ -59,7 +59,7 @@ class Mesher {
 }
 
 // the whole flight, wheels up to wheels down, or straight to the part with the shooting
-OPT.cut = 1; OPT.auto = OPT.auto ? 1 : 0;
+OPT.cut = 1; OPT.auto = 0;
 const WH = () => !NET.on;
 // only a co-op host may still begin in the air
 const AIR0 = () => NET.on ? OPT.air : 0;
