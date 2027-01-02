@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Wings Over Thea</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%2314150e%22 d=%22M0 0h32v32H0z%22/%3E%3Cpath fill=%22%23f0ad1d%22 d=%22M7 5h4L8 27H4zM13.7 5h4l-3 22h-4zM20.4 5h4l-3 22h-4zM27 5h3l-3 22h-3.6z%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="First-person B-17 bomber game in the browser, set in an alternative 1943 against the invented country of Thea. A real modelled Flying Fortress to walk through and climb out on: fight fires on the wing in the wind, shoot boarders who jump across from fighters, throw live shells out of the window, man any gun, drop bombs, tell the co-pilot to take off. 25 raids with ten crewmen and an upgrade after each.">
+<meta name="claude:search" content="First-person B-17 bomber game in the browser, set in an alternative 1943 against the invented country of Thea. A real modelled Flying Fortress to walk through: fight fires, patch holes, throw live shells out of the window, man any gun, drop bombs, tell the co-pilot to take off. 25 raids with ten crewmen and an upgrade after each.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Archivo+Narrow:wght@500;600;700&family=Stardos+Stencil:wght@700&family=Kalam:wght@400;700&family=Yesteryear&display=swap">
@@ -338,30 +338,30 @@ body:is(.outv,.pil) #strip :is(.d,.c,#note){display:none!important}body:is(.outv
 #hud:has(#lapse:not([hidden]):not(.out)) :is(#goals,#hint,#trb,#say,#phase,#strip,#prompt,#chap,#tc){opacity:0!important}@media(max-width:820px){#lapse .skw{display:none}#lapse .lbar{grid-template-columns:auto 1fr auto}}
 #prompt{transition:transform .09s}#prompt kbd{transition:transform .07s,background .07s}#prompt.dn{transform:translateY(2px) scale(.985)}#prompt.dn kbd{transform:translateY(2px) scale(.92);background:#f0ad1d!important;color:#14150e!important}
 </style>
-<script>window.BUILD='2027-01-01-2355'</script><script>window.STAMP='1 January 2027, 23:55'</script><script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/util.js?v=2027-01-01-2355"></script>
-<script src="js/gfx.js?v=2027-01-01-2355"></script>
-<script src="js/models.js?v=2027-01-01-2355"></script>
-<script src="js/hull.js?v=2027-01-01-2355"></script>
-<script src="js/models2.js?v=2027-01-01-2355"></script><script src="js/fightdata.js?v=2027-01-01-2355"></script>
-<script src="js/audio.js?v=2027-01-01-2355"></script>
-<script src="js/mendata.js?v=2027-01-01-2355"></script><script src="js/weardata.js?v=2027-01-01-2355"></script>
-<script src="js/men.js?v=2027-01-01-2355"></script>
-<script src="js/crew.js?v=2027-01-01-2355"></script>
-<script src="js/gadgets.js?v=2027-01-01-2355"></script><script src="js/comfy.js?v=2027-01-01-2355"></script>
-<script src="js/cabin.js?v=2027-01-01-2355"></script>
-<script src="js/nav.js?v=2027-01-01-2355"></script><script src="js/clock.js?v=2027-01-01-2355"></script><script src="js/calm.js?v=2027-01-01-2355"></script><script src="js/duel.js?v=2027-01-01-2355"></script><script src="js/phase.js?v=2027-01-01-2355"></script><script src="js/plane.js?v=2027-01-01-2355"></script>
-<script src="js/air.js?v=2027-01-01-2355"></script><script src="js/rico.js?v=2027-01-01-2355"></script><script src="js/down.js?v=2027-01-01-2355"></script><script src="js/dir.js?v=2027-01-01-2355"></script>
-<script src="js/b17data.js?v=2027-01-01-2355"></script>
-<script src="js/real.js?v=2027-01-01-2355"></script>
-<script src="js/allydata.js?v=2027-01-01-2355"></script><script src="js/fighters.js?v=2027-01-01-2355"></script><script src="js/hulks.js?v=2027-01-01-2355"></script><script src="js/wing.js?v=2027-01-01-2355"></script>
-<script src="js/fly.js?v=2027-01-01-2355"></script>
-<script src="js/field.js?v=2027-01-01-2355"></script>
-<script src="js/spot.js?v=2027-01-01-2355"></script>
-<script src="js/tour.js?v=2027-01-01-2355"></script>
-<script src="js/hud.js?v=2027-01-01-2355"></script>
-<script src="js/hands.js?v=2027-01-01-2355"></script><script src="js/feel.js?v=2027-01-01-2355"></script><script src="js/held.js?v=2027-01-01-2355"></script><script src="js/deck.js?v=2027-01-01-2355"></script><script src="js/small.js?v=2027-01-01-2355"></script><script src="js/brass.js?v=2027-01-01-2355"></script><script src="js/smoke.js?v=2027-01-01-2355"></script><script src="js/skin.js?v=2027-01-01-2355"></script><script src="js/blood.js?v=2027-01-01-2355"></script><script src="js/rip.js?v=2027-01-01-2355"></script><script src="js/blaze.js?v=2027-01-01-2355"></script><script src="js/sounds.js?v=2027-01-01-2355"></script><script src="js/recorded.js?v=2027-01-01-2355"></script><script src="js/lull.js?v=2027-01-01-2355"></script><script src="js/events.js?v=2027-01-01-2355"></script><script src="js/life.js?v=2027-01-01-2355"></script><script src="js/wx.js?v=2027-01-01-2355"></script><script src="js/myth.js?v=2027-01-01-2355"></script><script src="js/panel.js?v=2027-01-01-2355"></script><script src="js/radio.js?v=2027-01-01-2355"></script>
-<script src="js/ships.js?v=2027-01-01-2355"></script><script src="js/roles.js?v=2027-01-01-2355"></script><script src="js/relay.js?v=2027-01-01-2355"></script><script src="js/net.js?v=2027-01-01-2355"></script><script src="js/dogdata.js?v=2027-01-01-2355"></script><script src="js/base.js?v=2027-01-01-2355"></script><script src="js/yardx.js?v=2027-01-01-2355"></script><script src="js/ice.js?v=2027-01-01-2355"></script><script src="js/whole.js?v=2027-01-01-2355"></script><script src="js/story.js?v=2027-01-01-2355"></script><script src="js/story2.js?v=2027-01-01-2355"></script><script src="js/story3.js?v=2027-01-01-2355"></script><script src="js/story4.js?v=2027-01-01-2355"></script><script src="js/story5.js?v=2027-01-01-2355"></script><script src="js/flak.js?v=2027-01-01-2355"></script><script src="js/low.js?v=2027-01-01-2355"></script><script src="js/story6.js?v=2027-01-01-2355"></script><script src="js/story7.js?v=2027-01-01-2355"></script><script src="js/story8.js?v=2027-01-01-2355"></script><script src="js/story9.js?v=2027-01-01-2355"></script><script src="js/story10.js?v=2027-01-01-2355"></script><script src="js/story11.js?v=2027-01-01-2355"></script><script src="js/story12.js?v=2027-01-01-2355"></script><script src="js/story13.js?v=2027-01-01-2355"></script><script src="js/wild.js?v=2027-01-01-2355"></script><script src="js/spook.js?v=2027-01-01-2355"></script>
-<script src="js/pack.js?v=2027-01-01-2355"></script><script src="js/stake.js?v=2027-01-01-2355"></script><script src="js/landx.js?v=2027-01-01-2355"></script><script src="js/runx.js?v=2027-01-01-2355"></script><script src="js/run25.js?v=2027-01-01-2355"></script><script src="js/world.js?v=2027-01-01-2355"></script><script src="js/lapse.js?v=2027-01-01-2355"></script><script src="js/strike.js?v=2027-01-01-2355"></script><script src="js/front.js?v=2027-01-01-2355"></script><script src="js/main.js?v=2027-01-01-2355"></script>
+<script>window.BUILD='2027-01-02-0008'</script><script>window.STAMP='2 January 2027, 00:08'</script><script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/util.js?v=2027-01-02-0008"></script>
+<script src="js/gfx.js?v=2027-01-02-0008"></script>
+<script src="js/models.js?v=2027-01-02-0008"></script>
+<script src="js/hull.js?v=2027-01-02-0008"></script>
+<script src="js/models2.js?v=2027-01-02-0008"></script><script src="js/fightdata.js?v=2027-01-02-0008"></script>
+<script src="js/audio.js?v=2027-01-02-0008"></script>
+<script src="js/mendata.js?v=2027-01-02-0008"></script><script src="js/weardata.js?v=2027-01-02-0008"></script>
+<script src="js/men.js?v=2027-01-02-0008"></script>
+<script src="js/crew.js?v=2027-01-02-0008"></script>
+<script src="js/gadgets.js?v=2027-01-02-0008"></script><script src="js/comfy.js?v=2027-01-02-0008"></script>
+<script src="js/cabin.js?v=2027-01-02-0008"></script>
+<script src="js/nav.js?v=2027-01-02-0008"></script><script src="js/clock.js?v=2027-01-02-0008"></script><script src="js/calm.js?v=2027-01-02-0008"></script><script src="js/duel.js?v=2027-01-02-0008"></script><script src="js/phase.js?v=2027-01-02-0008"></script><script src="js/plane.js?v=2027-01-02-0008"></script>
+<script src="js/air.js?v=2027-01-02-0008"></script><script src="js/rico.js?v=2027-01-02-0008"></script><script src="js/down.js?v=2027-01-02-0008"></script><script src="js/dir.js?v=2027-01-02-0008"></script>
+<script src="js/b17data.js?v=2027-01-02-0008"></script>
+<script src="js/real.js?v=2027-01-02-0008"></script>
+<script src="js/allydata.js?v=2027-01-02-0008"></script><script src="js/fighters.js?v=2027-01-02-0008"></script><script src="js/hulks.js?v=2027-01-02-0008"></script><script src="js/wing.js?v=2027-01-02-0008"></script>
+<script src="js/fly.js?v=2027-01-02-0008"></script>
+<script src="js/field.js?v=2027-01-02-0008"></script>
+<script src="js/spot.js?v=2027-01-02-0008"></script>
+<script src="js/tour.js?v=2027-01-02-0008"></script>
+<script src="js/hud.js?v=2027-01-02-0008"></script>
+<script src="js/hands.js?v=2027-01-02-0008"></script><script src="js/feel.js?v=2027-01-02-0008"></script><script src="js/held.js?v=2027-01-02-0008"></script><script src="js/deck.js?v=2027-01-02-0008"></script><script src="js/small.js?v=2027-01-02-0008"></script><script src="js/brass.js?v=2027-01-02-0008"></script><script src="js/smoke.js?v=2027-01-02-0008"></script><script src="js/skin.js?v=2027-01-02-0008"></script><script src="js/blood.js?v=2027-01-02-0008"></script><script src="js/rip.js?v=2027-01-02-0008"></script><script src="js/blaze.js?v=2027-01-02-0008"></script><script src="js/sounds.js?v=2027-01-02-0008"></script><script src="js/recorded.js?v=2027-01-02-0008"></script><script src="js/lull.js?v=2027-01-02-0008"></script><script src="js/events.js?v=2027-01-02-0008"></script><script src="js/life.js?v=2027-01-02-0008"></script><script src="js/wx.js?v=2027-01-02-0008"></script><script src="js/myth.js?v=2027-01-02-0008"></script><script src="js/panel.js?v=2027-01-02-0008"></script><script src="js/radio.js?v=2027-01-02-0008"></script>
+<script src="js/ships.js?v=2027-01-02-0008"></script><script src="js/roles.js?v=2027-01-02-0008"></script><script src="js/relay.js?v=2027-01-02-0008"></script><script src="js/net.js?v=2027-01-02-0008"></script><script src="js/dogdata.js?v=2027-01-02-0008"></script><script src="js/base.js?v=2027-01-02-0008"></script><script src="js/yardx.js?v=2027-01-02-0008"></script><script src="js/ice.js?v=2027-01-02-0008"></script><script src="js/whole.js?v=2027-01-02-0008"></script><script src="js/story.js?v=2027-01-02-0008"></script><script src="js/story2.js?v=2027-01-02-0008"></script><script src="js/story3.js?v=2027-01-02-0008"></script><script src="js/story4.js?v=2027-01-02-0008"></script><script src="js/story5.js?v=2027-01-02-0008"></script><script src="js/flak.js?v=2027-01-02-0008"></script><script src="js/low.js?v=2027-01-02-0008"></script><script src="js/story6.js?v=2027-01-02-0008"></script><script src="js/story7.js?v=2027-01-02-0008"></script><script src="js/story8.js?v=2027-01-02-0008"></script><script src="js/story9.js?v=2027-01-02-0008"></script><script src="js/story10.js?v=2027-01-02-0008"></script><script src="js/story11.js?v=2027-01-02-0008"></script><script src="js/story12.js?v=2027-01-02-0008"></script><script src="js/story13.js?v=2027-01-02-0008"></script><script src="js/wild.js?v=2027-01-02-0008"></script><script src="js/spook.js?v=2027-01-02-0008"></script>
+<script src="js/pack.js?v=2027-01-02-0008"></script><script src="js/stake.js?v=2027-01-02-0008"></script><script src="js/landx.js?v=2027-01-02-0008"></script><script src="js/runx.js?v=2027-01-02-0008"></script><script src="js/run25.js?v=2027-01-02-0008"></script><script src="js/world.js?v=2027-01-02-0008"></script><script src="js/lapse.js?v=2027-01-02-0008"></script><script src="js/strike.js?v=2027-01-02-0008"></script><script src="js/front.js?v=2027-01-02-0008"></script><script src="js/main.js?v=2027-01-02-0008"></script>
 </body>
 </html>

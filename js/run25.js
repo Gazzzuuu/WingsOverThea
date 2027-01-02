@@ -87,7 +87,7 @@ const RUN = {
   // ---- the count ----
   done(won, R) {
     const r = this.r, q = r.cards[r.sel || 0], me = HOMES.indexOf(r.pos); if (!r.air) return; r.air = 0; this.heal(); R.run = { P: [] }; const say = t => R.run.P.push(t), nm = this.name(q); r.log.push(nm); r.last = r.last.concat(q.i ?? -1).slice(-5);
-    const mine = (R.men || [])[0], over = !won && (AC.dead || AC.doom || q.op === undefined || STAKE.wal) || mine && (mine.st === 'dead' || mine.st === 'lost' || mine.st === 'gone' && !R.back);
+    const mine = (R.men || [])[0], over = !won && (AC.dead || AC.doom || CREW.bell || q.op === undefined || STAKE.wal) || mine && (mine.st === 'dead' || mine.st === 'lost' || mine.st === 'gone' && !R.back);
     if (over && this.own('boat') && !r.rs && !(mine && (mine.st === 'dead' || mine.st === 'lost'))) { r.rs = 1; r.hull = this.cap(r); r.eng = [90, 90, 90, 90]; r.up = r.up.slice(0, Math.ceil(r.up.length / 2)); r.hrs = 2; say('You spent nine hours in a rubber boat, singing. Then the launch came. There is another aircraft, and half of what you had fitted was in the hangar that day.'); say('It does not count, and the launch will not find you twice.'); R.run.rs = 1; R.h = 'Fished out'; this.deal(); SAVE.put(); CREW.load(); return; }
     if (over) { r.over = 1; SAVE.d.bank = this.bank + r.n; const S = `The crew of ${r.ship.name}`, t = `${won ? 'Pilot killed' : 'Lost'}, ${nm}`; this.hall({ n: r.n, s: S, t, k: r.kills }); R.run.over = 1; SAVE.put(); return; }
     r.kills += (R.men || []).reduce((a, c) => a + c.kf, 0); const cr = q.op ? won : R.credit;
@@ -108,7 +108,7 @@ const RUN = {
   // every flight, every ending and every return goes past here while a run is on
   const G = GAME, st = G.start, fi = G.finish, de = G.debrief, ti = G.title, cm = RAID.commit, pa = G.pause, sv = STAKE.save, dn = STAKE.down, tk = STAKE.tick, fl = STAKE.fail, nx = STORY.next;
   G.start = function (f) { if (RUN.on && (typeof f !== 'object' || f.kind !== 'tour')) { RUN.on = 0; CREW.load(); } const v = st.call(this, f); RUN.armed(); return v; };
-  G.finish = function (won, R) { if (this.state !== 'play') return fi.call(this, won, R); STAKE.wal = STAKE.wl || AC.dead || AC.doom ? 1 : 0; return fi.call(this, won, R); };
+  G.finish = function (won, R) { if (this.state !== 'play') return fi.call(this, won, R); STAKE.wal = STAKE.wl || AC.dead || AC.doom || CREW.bell ? 1 : 0; return fi.call(this, won, R); };
   G.debrief = function (R) { if (!RUN.fly()) return de.call(this, R); RUN.done(this.won, R); RUN.report(R); };
   G.title = function () { if (RUN.on) { RUN.on = 0; CREW.load(); } $('#run').hidden = true; return ti.call(this); };
   G.pause = function () { const v = pa.call(this); if (RUN.fly()) { $('#pre').hidden = true; $('#psk').hidden = true; if (this.state === 'pause') $('#pq').textContent = 'Turn back. It will not count'; } return v; };
